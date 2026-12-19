@@ -120,6 +120,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center}
 .pfimg{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line)}.pfimg.none{display:inline-flex;align-items:center;justify-content:center;background:#1b2330;font-size:26px;font-weight:700;color:#9FB0BF}
 .pfbody{display:flex;flex-direction:column;gap:3px;min-width:0}.pfbody b{font-size:17px}.pfbody .row{margin-top:6px;gap:6px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.formgrid label{display:flex;flex-direction:column;gap:5px;font-size:14px}
+.okc{color:var(--accent)}.bright{align-items:center;gap:8px;width:100%}.bright input[type=range]{width:200px}
 .rkf{display:flex;flex-wrap:wrap;gap:6px}.rkf2{align-items:center;gap:6px}
 .chipbtn{border:1px solid var(--line);background:#121820;color:inherit;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}.chipbtn.sm{padding:5px 11px;font-size:13px;min-height:34px}.chipbtn.on{border-color:var(--accent);background:#173327;color:#dffbee;font-weight:600}
 .rklist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -192,7 +193,7 @@ main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}ma
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 14:59</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:08</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -2069,7 +2070,7 @@ function srcCardHTML() {
   h += '<button class="btn primary" data-act="camStart">Kamera starten</button></div>';
   if (V.camErr) h += '<div class="note bad">' + esc(V.camErr) + '</div>';
   h += '<div class="row wrap mt"><button class="btn primary" data-act="pairOpen" title="Das Handy filmt, dieses Gerät wertet aus">Handy-Kamera koppeln</button><button class="btn" data-act="simStart">Simulator (ohne Kamera)</button><label class="btn file">Testvideo laden<input type="file" id="vidFile" accept="video/*" hidden></label>' + (a ? '<button class="btn ghost" data-act="srcStop">Stoppen</button>' : '') + '</div>';
-  h += '<div class="row wrap mt small"><label>Drehung <select data-set="rot" data-type="int"><option value="0"' + (SET.rot === 0 ? ' selected' : '') + '>0°</option><option value="90"' + (SET.rot === 90 ? ' selected' : '') + '>90°</option><option value="180"' + (SET.rot === 180 ? ' selected' : '') + '>180°</option><option value="270"' + (SET.rot === 270 ? ' selected' : '') + '>270°</option></select></label><label class="chk"><input type="checkbox" data-set="mirror" data-type="bool"' + (SET.mirror ? ' checked' : '') + '> Bild spiegeln</label>' + ((S.src.kind === 'camera' || S.src.kind === 'remote') ? '<button class="btn small" data-act="lockExp" title="Belichtung, Fokus und Weißabgleich festhalten (wenn die Kamera es erlaubt)">Belichtung sperren</button>' : '') + '</div>';
+  h += '<div class="row wrap mt small"><label>Drehung <select data-set="rot" data-type="int"><option value="0"' + (SET.rot === 0 ? ' selected' : '') + '>0°</option><option value="90"' + (SET.rot === 90 ? ' selected' : '') + '>90°</option><option value="180"' + (SET.rot === 180 ? ' selected' : '') + '>180°</option><option value="270"' + (SET.rot === 270 ? ' selected' : '') + '>270°</option></select></label><label class="chk"><input type="checkbox" data-set="mirror" data-type="bool"' + (SET.mirror ? ' checked' : '') + '> Bild spiegeln</label>' + ((S.src.kind === 'camera') ? '<button class="btn small" data-act="lockExp" title="Belichtung, Fokus und Weißabgleich festhalten (wenn die Kamera es erlaubt)">Belichtung sperren</button>' : '') + '</div>';
   if (S.src.kind === 'video') h += '<div class="row mt small"><button class="btn small" data-act="vidToggle">Pause / Weiter</button><button class="btn small" data-act="vidRestart">Von vorn</button><label>Tempo <select data-act-change="vidRate"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>';
   h += '<p class="muted small mt">Handy als Kamera (z. B. fürs Tablet): „Handy-Kamera koppeln“ – kein Zusatzprogramm nötig. Das Handy öffnet dieselbe Seite über HTTPS und wählt „Dieses Gerät ist die Kamera“. <button class="btn small ghost" data-act="camRole">Dieses Gerät ist die Handy-Kamera</button></p><p class="muted small mt">DroidCam (Windows): Handy-App und Windows-Client starten, verbinden – dann erscheint „DroidCam Video“ in der Liste. Details unter „Anleitung“.</p></section>';
   return h;
@@ -2432,7 +2433,7 @@ function renderSettings() {
   h += rangeRow('minAreaK', 'Mindestgröße Dart (Faktor)', 0.3, 3, 0.1, '×', 'Kleinere Änderungen werden als Rauschen ignoriert.');
   h += rangeRow('maxAreaK', 'Maximalgröße Dart (Faktor)', 0.5, 4, 0.1, '×', 'Größere Flächen gelten als Störung (Hand, Körper).');
   h += rangeRow('rctx', 'Auswertebereich (mm um die Mitte)', 190, 420, 5, ' mm', 'Alles außerhalb wird ignoriert (Wand, Hintergrund). Mindestens so groß, dass Flights am Scheibenrand hineinragen: 280–320 mm.');
-  h += '<div class="srow"><label>Verarbeitungsbreite<select data-set="procW" data-type="int">' + [640, 960, 1280, 1600].map(v => '<option' + (SET.procW === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><div class="small muted">Höher = genauer, aber langsamer. Ändern setzt die Kalibrierung zurück, wenn sich das Seitenverhältnis ändert.</div></div>';
+  h += '<div class="srow"><label>Verarbeitungsbreite<select data-set="procW" data-type="int">' + [640, 960, 1280, 1600, 1920].map(v => '<option' + (SET.procW === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><div class="small muted">Höher = genauer, aber langsamer. Ändern setzt die Kalibrierung zurück, wenn sich das Seitenverhältnis ändert.</div></div>';
   h += '<label class="chk"><input type="checkbox" data-set="shadow" data-type="bool"' + (SET.shadow ? ' checked' : '') + '> Schattenfilter (Dart-Schatten auf der Scheibe ausblenden)</label></section>';
   h += '<section class="card"><h3>Zeitverhalten</h3>';
   h += rangeRow('motionFrac', 'Bewegungsschwelle', 0.0002, 0.01, 0.0001, '', 'Anteil veränderter Bildpunkte, ab dem „Bewegung“ gilt. Bei flackernder Kamera erhöhen.');
@@ -2487,6 +2488,7 @@ function renderSrcBar() {
   const el = $('#srcBar'); if (!el) return;
   if (V.canvas) V.canvas.classList.toggle('cal', !!S.calMode);
   el.innerHTML = '<label class="chk"><input type="checkbox" data-set="diag" data-type="bool"' + (SET.diag ? ' checked' : '') + '> Diagnose-Overlay</label>' + (S.src.active && S.calOK ? '<button class="btn small" data-act="refCapture" title="Scheibe leer und ruhig, dann aufnehmen">Referenz neu aufnehmen</button>' : '') + (S.calMode ? '<span class="pill warn">Kalibriermodus</span>' : '');
+  if (S.src.kind === 'remote') el.insertAdjacentHTML('beforeend', remoteBrightHTML());
 }
 
 /* ---------- Gesamt-Rendering ---------- */
@@ -2542,7 +2544,11 @@ ACT.calSel = d => { S.calSel = +d.i; renderCalPanel(); };
 ACT.calNudge = d => { const n = S.calPts.length; if (!n) return; const i = S.calSel != null && S.calSel < n ? S.calSel : n - 1; const k = V.canvas ? V.W / V.canvas.getBoundingClientRect().width : 1; S.calPts[i] = [S.calPts[i][0] + (+d.dx) * 0.6 * k, S.calPts[i][1] + (+d.dy) * 0.6 * k]; onCalChange(); };
 ACT.calReset = () => { S.calPts = []; S.calMode = true; recomputeCal(); saveCal(); VC.reset(); renderAll(); };
 ACT.calSim = () => { S.calPts = SIM.calibPoints(); S.calMode = false; onCalChange(); log('info', 'Kalibrierung', 'Simulator automatisch kalibriert'); renderAll(); };
-ACT.refCapture = () => { VC.captureRef(); renderCalPanel(); };
+ACT.refCapture = () => {
+  if (S.src.kind === 'remote' && AEX.state === 'run') { AEX.thenRef = true; toast('Belichtung wird noch eingestellt – die Referenz wird danach automatisch aufgenommen', 'info', 5000); return; }
+  if (S.src.kind === 'remote' && LINK.exp && S.calOK && !AEX.withCal) { AEX.thenRef = true; toast('Belichtung wird jetzt auf der Scheibe eingestellt, danach wird die Referenz aufgenommen', 'info', 5000); aexStart(); return; }
+  VC.captureRef(); renderCalPanel();
+};
 ACT.pickProfile = d => {
   const pr = S.profiles.find(p => p.id === d.id); if (!pr) return;
   const i = S.players.findIndex(p => nkey(p.name) === nkey(pr.name));
@@ -2718,6 +2724,24 @@ function scanQR(video, onCode) {
 }
 
 /* ---------- Befehle über den Datenkanal (Tablet → Handy und zurück) ---------- */
+function expCaps(tr) {
+  try { const c = tr.getCapabilities ? tr.getCapabilities() : {}, st = tr.getSettings ? tr.getSettings() : {};
+    const e = c.exposureCompensation; return e ? { min: e.min, max: e.max, step: e.step || 0.1, cur: st.exposureCompensation != null ? st.exposureCompensation : 0 } : null; } catch (e) { return null; }
+}
+async function setBright(tr, v) {
+  const caps = expCaps(tr); if (!caps) return { ok: false, err: 'Diese Kamera erlaubt keine Helligkeitsregelung über den Browser' };
+  v = Math.max(caps.min, Math.min(caps.max, v));
+  try { await tr.applyConstraints({ advanced: [{ exposureMode: 'continuous', exposureCompensation: v }] }); }
+  catch (e) { try { await tr.applyConstraints({ advanced: [{ exposureCompensation: v }] }); } catch (e2) { return { ok: false, err: e2.message }; } }
+  return { ok: true, v };
+}
+async function autoTrack(tr) {
+  const c = tr && tr.getCapabilities ? tr.getCapabilities() : {}, adv = {};
+  if (c.exposureMode && c.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+  if (c.focusMode && c.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+  if (c.whiteBalanceMode && c.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+  try { await tr.applyConstraints({ advanced: [adv] }); return true; } catch (e) { return false; }
+}
 async function lockTrack(tr) {
   if (!tr || !tr.getCapabilities) return { ok: [], err: 'Keine echte Kamera' };
   const caps = tr.getCapabilities(), adv = {}, ok = [];
@@ -2736,7 +2760,9 @@ async function linkCreateOffer() {
   const tr = pc.addTransceiver('video', { direction: 'recvonly' }); preferVP8(tr, false);
   const dc = pc.createDataChannel('ctl'); LINK.dc = dc;
   dc.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-    if (m.t === 'info') { LINK.info = m; }
+    if (m.t === 'info') { LINK.info = m; LINK.exp = m.exp || null; renderSrcBar(); }
+    if (m.t === 'brightres') { if (m.exp) LINK.exp = m.exp; if (!m.ok) toast('Helligkeit: ' + (m.err || 'nicht möglich'), 'warn', 5000); }
+    if (m.t === 'autores') { if (m.exp) LINK.exp = m.exp; toast(m.ok ? 'Handy-Kamera regelt wieder automatisch' : 'Automatik am Handy nicht möglich', m.ok ? 'ok' : 'warn'); renderSrcBar(); }
     if (m.t === 'lockres') { toast(m.ok && m.ok.length ? 'Auf dem Handy gesperrt: ' + m.ok.join(', ') : 'Sperre am Handy nicht möglich: ' + (m.err || ''), m.ok && m.ok.length ? 'ok' : 'warn', 6000); log('info', 'Kamera', 'Handy-Kamera Sperre: ' + (m.ok || []).join(', ') + (m.err ? ' – ' + m.err : '')); }
   };
   dc.onopen = () => dcSend({ t: 'hello' });
@@ -2765,6 +2791,7 @@ async function linkMaybeStart() {
   const pc = LINK.pc; if (!pc || !LINK.stream || pc.connectionState !== 'connected' || (S.src.kind === 'remote' && V.video.srcObject === LINK.stream)) return;
   await startRemote(LINK.stream);
   closePair(true); toast('Handy-Kamera verbunden', 'ok');
+  setTimeout(() => { if (S.src.kind === 'remote') aexStart(); }, 1800);
 }
 async function startRemote(st) {
   S.src = { kind: 'none', active: false }; stopSource(); V.camErr = null;
@@ -2811,8 +2838,10 @@ async function camAcceptOffer(code) {
     const dc = ev.channel; LINK.dc = dc;
     dc.onmessage = async m => { let o; try { o = JSON.parse(m.data); } catch (e) { return; }
       if (o.t === 'lock') { const r = await lockTrack(track); dcSend({ t: 'lockres', ok: r.ok, err: r.err }); }
+      if (o.t === 'bright') { const r = await setBright(track, +o.v); dcSend({ t: 'brightres', ok: r.ok, v: r.v, err: r.err, exp: expCaps(track) }); }
+      if (o.t === 'auto') { const ok = await autoTrack(track); dcSend({ t: 'autores', ok, exp: expCaps(track) }); }
     };
-    dc.onopen = () => { const s = track.getSettings ? track.getSettings() : {}; dcSend({ t: 'info', w: s.width, h: s.height, fps: s.frameRate, label: track.label }); };
+    dc.onopen = () => { const s = track.getSettings ? track.getSettings() : {}; dcSend({ t: 'info', w: s.width, h: s.height, fps: s.frameRate, label: track.label, exp: expCaps(track) }); };
   };
   pc.onconnectionstatechange = () => {
     if (LINK.pc !== pc) return; const s = pc.connectionState;
@@ -2921,7 +2950,7 @@ function camRoleRender() {
     h += '<p><b>Jetzt am Tablet:</b> „Weiter: Antwort scannen“ tippen und die Tablet-Kamera auf diesen Code halten.</p><canvas id="qrAns" class="qrc"></canvas><p class="muted small center">Warte auf das Tablet …</p>' + codeBox(LINK.code, 'Ohne Scan: Code kopieren') + '<div class="row mt"><button class="btn" data-act="camRetry">Zurück</button></div>';
   } else if (st === 'connected') {
     h += '<div class="note ok"><b>Verbunden mit dem Tablet.</b> Handy jetzt auf die Scheibe ausrichten und fest montieren.</div><video id="camPrev" class="scanv" playsinline muted></video>' +
-      '<div class="row wrap mt"><button class="btn" data-act="camLock">Belichtung sperren</button><button class="btn ghost" data-act="camRetry">Neu koppeln</button></div><p class="muted small" id="camInfo"></p>';
+      (expCaps(LINK.cam.stream.getVideoTracks()[0]) ? '<label class="row mt bright">Helligkeit <input type="range" id="camBright" min="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).min + '" max="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).max + '" step="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).step + '" value="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).cur + '"></label>' : '') + '<div class="row wrap mt"><button class="btn" data-act="camAuto">Automatik</button><button class="btn" data-act="camLock">Belichtung sperren</button><button class="btn ghost" data-act="camRetry">Neu koppeln</button></div><p class="muted small" id="camInfo"></p>';
   } else if (st === 'lost') {
     h += '<div class="note bad"><b>Verbindung zum Tablet verloren.</b> Bitte neu koppeln – am Tablet steht dann „Neu koppeln“.</div><div class="row mt"><button class="btn primary" data-act="camRetry">Neu koppeln</button></div>';
   }
@@ -2949,8 +2978,76 @@ ACT.camScan = () => { LINK.ui = 'scanning'; camRoleRender(); const v = $('#camPr
 ACT.camPaste = () => { const t = $('#codeIn'); if (t && t.value.trim()) camGotCode(t.value); };
 ACT.camStop = () => { camStopSource(); linkClose(); LINK.ui = 'start'; camRoleRender(); };
 ACT.camRetry = () => { const keep = LINK.cam && LINK.cam.stream; linkClose(); LINK.ui = keep ? 'ready' : 'start'; camRoleRender(); };
+ACT.camAuto = async () => { const tr = LINK.cam && LINK.cam.stream && LINK.cam.stream.getVideoTracks()[0]; toast((await autoTrack(tr)) ? 'Kamera regelt wieder automatisch' : 'Automatik nicht möglich', 'info'); };
+document.addEventListener('input', e => { if (e.target && e.target.id === 'camBright' && LINK.cam) setBright(LINK.cam.stream.getVideoTracks()[0], +e.target.value); });
 ACT.camLock = async () => { const tr = LINK.cam && LINK.cam.stream && LINK.cam.stream.getVideoTracks()[0]; const r = await lockTrack(tr); toast(r.ok.length ? 'Gesperrt: ' + r.ok.join(', ') : 'Nicht möglich: ' + (r.err || ''), r.ok.length ? 'ok' : 'warn', 5000); };
 ACT.camBack = () => { history.replaceState(null, '', location.href.split('#')[0]); location.reload(); };
+
+/* Tablet: Belichtung der Handy-Kamera automatisch einstellen.
+   Gemessen wird nur auf der Scheibe (nach Kalibrierung) bzw. in der Bildmitte – helle Lampen oder Fenster im Bild verfälschen das Ergebnis so nicht.
+   Ziel: die hellen Felder der Scheibe hell, aber nicht überstrahlt. Danach wird die Belichtung am Handy festgehalten. */
+const AEX = { state: 'off', it: 0, ok: 0, val: 0, timer: null, last: null, msg: '' };
+function aexSample() {
+  if (!V.ctx || !V.W) return null;
+  const pts = [];
+  if (S.calOK && V.cal && V.cal.Hbi) {
+    for (let r = 25; r <= 160; r += 9) for (let a = 0; a < 360; a += 9) { const p = C.applyH(V.cal.Hbi, r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)); pts.push(p); }
+  } else {
+    for (let y = 0.3; y <= 0.7; y += 0.025) for (let x = 0.3; x <= 0.7; x += 0.025) pts.push([x * V.W, y * V.H]);
+  }
+  let img; try { img = V.ctx.getImageData(0, 0, V.W, V.H).data; } catch (e) { return null; }
+  const L = [];
+  pts.forEach(p => { const x = Math.round(p[0]), y = Math.round(p[1]); if (x < 0 || y < 0 || x >= V.W || y >= V.H) return; const i = (y * V.W + x) * 4; L.push(0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2]); });
+  if (L.length < 30) return null;
+  L.sort((a, b) => a - b);
+  return { p90: L[Math.floor(L.length * 0.9)], med: L[Math.floor(L.length / 2)] };
+}
+function aexStop() { clearInterval(AEX.timer); AEX.timer = null; }
+function aexStart() {
+  aexStop();
+  if (S.src.kind !== 'remote') return;
+  const e = LINK.exp;
+  if (!e) { AEX.state = 'unsupported'; AEX.msg = 'Diese Handykamera lässt sich über den Browser nicht nachregeln – sie belichtet selbst. Für mehr Helligkeit: mehr Licht auf die Scheibe, keine helle Lampe oder kein Fenster im Bild.'; renderSrcBar(); return; }
+  AEX.state = 'run'; AEX.it = 0; AEX.ok = 0; AEX.val = e.cur || 0; AEX.msg = ''; AEX.withCal = !!(S.calOK && V.cal);
+  dcSend({ t: 'auto' });
+  renderSrcBar();
+  const TARGET = 200, TOL = 14, span = (e.max - e.min) || 4, step = e.step || 0.1;
+  AEX.timer = setInterval(() => {
+    if (S.src.kind !== 'remote' || !LINK.dc || LINK.dc.readyState !== 'open') { aexStop(); AEX.state = 'off'; return; }
+    const m = aexSample(); if (!m) return;
+    AEX.last = m; AEX.it++;
+    const err = TARGET - m.p90;
+    const atLimit = (err > 0 && AEX.val >= e.max - 1e-6) || (err < 0 && AEX.val <= e.min + 1e-6);
+    if (Math.abs(err) <= TOL || atLimit || AEX.it >= 14) {
+      AEX.ok++;
+      if (AEX.ok >= 2 || atLimit || AEX.it >= 14) {
+        aexStop(); dcSend({ t: 'lock' }); AEX.state = 'done';
+        AEX.msg = atLimit && err > 0 ? 'Mehr geht mit dieser Kamera nicht – für ein helleres Bild mehr Licht auf die Scheibe bringen.' : '';
+        log('info', 'Kamera', 'Belichtung automatisch eingestellt (Korrektur ' + AEX.val.toFixed(1) + ', Helligkeit ' + Math.round(m.p90) + ') und gesperrt');
+        toast(AEX.msg ? 'Belichtung eingestellt (am Limit)' : 'Belichtung eingestellt und festgehalten', AEX.msg ? 'warn' : 'ok', 5000);
+        if (AEX.thenRef) { AEX.thenRef = false; setTimeout(() => { VC.captureRef(); renderCalPanel(); }, 1200); }
+        else if (S.refOK) toast('Bitte die Referenz neu aufnehmen (Scheibe leer)', 'info', 6000);
+        renderSrcBar();
+      }
+      return;
+    }
+    AEX.ok = 0;
+    let d = Math.max(-0.5, Math.min(0.5, err / TARGET * 1.6)) * span / 4;
+    if (Math.abs(d) < step) d = Math.sign(d) * step;
+    AEX.val = Math.max(e.min, Math.min(e.max, Math.round((AEX.val + d) / step) * step));
+    dcSend({ t: 'bright', v: AEX.val });
+    renderSrcBar();
+  }, 900);
+}
+function remoteBrightHTML() {
+  if (S.src.kind !== 'remote') return '';
+  const st = AEX.state;
+  const txt = st === 'run' ? 'Belichtung wird automatisch eingestellt …' : st === 'done' ? 'Belichtung automatisch eingestellt ✓' : st === 'unsupported' ? 'Belichtung: Handy regelt selbst' : 'Belichtung: automatisch';
+  return '<div class="row wrap mt bright"><span class="small' + (st === 'done' ? ' okc' : '') + '">' + txt + (AEX.last && st === 'run' ? ' (' + Math.round(AEX.last.p90) + ')' : '') + '</span>' +
+    (st !== 'run' ? '<button class="btn small" data-act="remAex" title="Belichtung neu messen und einstellen, z. B. nach Lichtänderung">Belichtung neu einstellen</button>' : '') +
+    (AEX.msg ? '<span class="small muted">' + esc(AEX.msg) + '</span>' : '') + '</div>';
+}
+ACT.remAex = () => aexStart();
 
 /* ===== Teil 5: Start ===== */
 function cameraBlocked() {
