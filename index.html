@@ -212,6 +212,7 @@ main.zen .plhead,main.pip .plhead{flex-wrap:wrap;row-gap:4px}main.zen .plhead .n
 main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px;padding:4px 12px;border-radius:10px;border-color:#3a4a5a}main.zen .legs::before,main.pip .legs::before{content:'Legs ';font-size:14px;font-family:Inter,system-ui,sans-serif;font-weight:600;color:var(--muted)}
 @media (max-width:1000px){main{grid-template-columns:1fr}#videoPane{position:static}.calgrid{grid-template-columns:1fr}}
 .locbox{border:1px solid var(--line,#2a3340);border-radius:10px;padding:10px 12px}.locbox select,.locbox input{min-width:200px;flex:1;width:auto}
+#camDim{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;cursor:none;touch-action:none}#camDim span{color:#555;font-size:15px;text-align:center;line-height:1.5;transition:opacity 1.2s}
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@ main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:57</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 16:01</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -2580,7 +2581,7 @@ function renderHelp() {
     '<li><b>Tablet:</b> Bei „Bildquelle“ auf <b>Handy-Kamera koppeln</b> tippen und den Kamerazugriff erlauben. Es erscheint ein QR-Code.</li>' +
     '<li><b>Handy:</b> Denselben Link öffnen, <b>„Dieses Gerät ist die Handy-Kamera“</b> wählen, <b>Kamera starten</b>, dann <b>Tablet-Code scannen</b> und das Handy vor den QR-Code des Tablets halten. Das Handy filmt immer mit 1920×1080 und 30 Bildern pro Sekunde.</li>' +
     '<li><b>Antwort zurück:</b> Das Handy zeigt seinen Antwort-Code. Am Tablet <b>„Weiter: Antwort scannen“</b> tippen und die Tablet-Kamera davor halten. Danach erscheint das Handy-Bild am Tablet. Klappt das Scannen nicht, den Code <b>kopieren</b> und am anderen Gerät einfügen (z. B. per Nachricht an dich selbst).</li>' +
-    '<li><b>Belichtung:</b> Läuft automatisch. Die App stellt die Helligkeit der Handy-Kamera selbst ein und sperrt sie dann. Bei geändertem Licht unter dem Bild <b>„Belichtung neu einstellen“</b> tippen.</li></ol>' +
+    '<li><b>Belichtung:</b> Läuft automatisch. Die App stellt die Helligkeit der Handy-Kamera selbst ein und sperrt sie dann. Bei geändertem Licht unter dem Bild <b>„Belichtung neu einstellen“</b> tippen.</li><li><b>Handy-Bildschirm abdunkeln:</b> Wenn das Handy fertig ausgerichtet ist, am Handy <b>„Bildschirm abdunkeln“</b> tippen oder am Tablet unter dem Bild <b>„Handy-Bildschirm abdunkeln“</b>. Der Bildschirm wird schwarz, Kamera und Übertragung laufen weiter. Zweimal aufs Handy tippen oder am Tablet <b>„Handy-Bildschirm einschalten“</b> weckt es wieder auf.</li></ol>' +
     '<ul><li>Beide Geräte müssen im selben WLAN sein. Gast-WLANs mit „Geräteisolierung“ blockieren die Verbindung – dann das Handy als Hotspot nutzen und das Tablet damit verbinden.</li><li>Das Video geht direkt vom Handy ans Tablet, nichts wird ins Internet hochgeladen. Auf beiden Geräten muss Chrome im Vordergrund und das Display an bleiben, das Handy am besten am Ladegerät.</li><li>Die Verbindung bleibt bestehen, bis du die Seite neu lädst oder Chrome schließt. Bricht sie ab, erscheint am Tablet „Neu koppeln“. Spiel, Kalibrierung und Referenz bleiben erhalten.</li></ul>' +
     '<h3>Scheibe einrichten</h3><ol>' +
     '<li><b>Handy montieren:</b> Querformat, fest, möglichst mittig und frontal vor der Scheibe. Die ganze Scheibe inklusive Doppelring muss im Bild sein, so groß wie möglich. Automatisches Drehen am Handy ausschalten.</li>' +
@@ -2925,7 +2926,8 @@ async function linkCreateOffer() {
   const tr = pc.addTransceiver('video', { direction: 'recvonly' }); preferVP8(tr, false);
   const dc = pc.createDataChannel('ctl'); LINK.dc = dc;
   dc.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-    if (m.t === 'info') { LINK.info = m; LINK.exp = m.exp || null; renderSrcBar(); }
+    if (m.t === 'dimres') { LINK.dimmed = !!m.on; renderSrcBar(); }
+    if (m.t === 'info') { LINK.dimmed = !!m.dim; LINK.info = m; LINK.exp = m.exp || null; renderSrcBar(); }
     if (m.t === 'brightres') { if (m.exp) LINK.exp = m.exp; if (!m.ok) toast('Helligkeit: ' + (m.err || 'nicht möglich'), 'warn', 5000); }
     if (m.t === 'autores') { if (m.exp) LINK.exp = m.exp; toast(m.ok ? 'Handy-Kamera regelt wieder automatisch' : 'Automatik am Handy nicht möglich', m.ok ? 'ok' : 'warn'); renderSrcBar(); }
     if (m.t === 'lockres') { toast((m.ok && m.ok.length ? 'Festgehalten: ' + m.ok.join(', ') : '') + (m.note ? (m.ok && m.ok.length ? ' · ' : '') + m.note : '') || ('Sperre am Handy nicht möglich: ' + (m.err || '')), m.ok && m.ok.length || m.note ? 'ok' : 'warn', 6000); log('info', 'Kamera', 'Handy-Kamera Sperre: ' + (m.ok || []).join(', ') + (m.err ? ' – ' + m.err : '')); }
@@ -3005,13 +3007,14 @@ async function camAcceptOffer(code) {
       if (o.t === 'lock') { const r = await lockTrack(track); dcSend({ t: 'lockres', ok: r.ok, err: r.err, note: r.note }); }
       if (o.t === 'bright') { const r = await setBright(track, +o.v); dcSend({ t: 'brightres', ok: r.ok, v: r.v, err: r.err, exp: expCaps(track) }); }
       if (o.t === 'auto') { const ok = await autoTrack(track); dcSend({ t: 'autores', ok, exp: expCaps(track) }); }
+      if (o.t === 'dim') camDim(!!o.on);
     };
-    dc.onopen = () => { const s = track.getSettings ? track.getSettings() : {}; dcSend({ t: 'info', w: s.width, h: s.height, fps: s.frameRate, label: track.label, exp: expCaps(track) }); };
+    dc.onopen = () => { const s = track.getSettings ? track.getSettings() : {}; dcSend({ t: 'info', w: s.width, h: s.height, fps: s.frameRate, label: track.label, exp: expCaps(track), dim: !!LINK.camDimmed }); };
   };
   pc.onconnectionstatechange = () => {
     if (LINK.pc !== pc) return; const s = pc.connectionState;
     if (s === 'connected') { LINK.ui = 'connected'; camRoleRender(); keepResolution(pc); }
-    else if (s === 'failed' || s === 'closed' || s === 'disconnected') { if (LINK.ui === 'connected' || LINK.ui === 'answer') { LINK.ui = 'lost'; camRoleRender(); } }
+    else if (s === 'failed' || s === 'closed' || s === 'disconnected') { if (LINK.ui === 'connected' || LINK.ui === 'answer') { LINK.ui = 'lost'; camDim(false); camRoleRender(); } }
   };
   await pc.setRemoteDescription(d);
   const tr = pc.getTransceivers()[0];
@@ -3126,7 +3129,7 @@ function camRoleRender() {
     h += '<p><b>Jetzt am Tablet:</b> „Weiter: Antwort scannen“ tippen und die Tablet-Kamera auf diesen Code halten.</p><canvas id="qrAns" class="qrc"></canvas><p class="muted small center">Warte auf das Tablet …</p>' + codeBox(LINK.code, 'Ohne Scan: Code kopieren') + '<div class="row mt"><button class="btn" data-act="camRetry">Zurück</button></div>';
   } else if (st === 'connected') {
     h += '<div class="note ok"><b>Verbunden mit dem Tablet.</b> Handy jetzt auf die Scheibe ausrichten und fest montieren.</div><video id="camPrev" class="scanv" playsinline muted></video>' +
-      (expCaps(LINK.cam.stream.getVideoTracks()[0]) ? '<label class="row mt bright">Helligkeit <input type="range" id="camBright" min="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).min + '" max="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).max + '" step="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).step + '" value="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).cur + '"></label>' : '') + '<div class="row wrap mt"><button class="btn" data-act="camAuto">Automatik</button><button class="btn" data-act="camLock">Belichtung sperren</button><button class="btn ghost" data-act="camRetry">Neu koppeln</button></div><p class="muted small" id="camInfo"></p>';
+      (expCaps(LINK.cam.stream.getVideoTracks()[0]) ? '<label class="row mt bright">Helligkeit <input type="range" id="camBright" min="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).min + '" max="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).max + '" step="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).step + '" value="' + expCaps(LINK.cam.stream.getVideoTracks()[0]).cur + '"></label>' : '') + '<div class="row wrap mt"><button class="btn" data-act="camAuto">Automatik</button><button class="btn" data-act="camLock">Belichtung sperren</button><button class="btn ghost" data-act="camRetry">Neu koppeln</button></div><div class="row wrap mt"><button class="btn primary big" data-act="camDimOn">Bildschirm abdunkeln</button></div><p class="muted small">Wenn das Handy fertig ausgerichtet ist: Der Bildschirm wird schwarz, Kamera und Übertragung laufen weiter. Zweimal tippen weckt ihn wieder auf.</p><p class="muted small" id="camInfo"></p>';
   } else if (st === 'lost') {
     h += '<div class="note bad"><b>Verbindung zum Tablet verloren.</b> Bitte neu koppeln – am Tablet steht dann „Neu koppeln“.</div><div class="row mt"><button class="btn primary" data-act="camRetry">Neu koppeln</button></div>';
   }
@@ -3221,9 +3224,35 @@ function remoteBrightHTML() {
   const txt = st === 'run' ? 'Belichtung wird automatisch eingestellt …' : st === 'done' ? 'Belichtung automatisch eingestellt ✓' : st === 'unsupported' ? 'Belichtung: Handy regelt selbst' : 'Belichtung: automatisch';
   return '<div class="row wrap mt bright"><span class="small' + (st === 'done' ? ' okc' : '') + '">' + txt + (AEX.last && st === 'run' ? ' (' + Math.round(AEX.last.p90) + ')' : '') + '</span>' +
     (st !== 'run' ? '<button class="btn small" data-act="remAex" title="Belichtung neu messen und einstellen, z. B. nach Lichtänderung">Belichtung neu einstellen</button>' : '') +
-    (AEX.msg ? '<span class="small muted">' + esc(AEX.msg) + '</span>' : '') + '</div>';
+    (AEX.msg ? '<span class="small muted">' + esc(AEX.msg) + '</span>' : '') +
+    '<button class="btn small" data-act="remDim" title="Bildschirm des Handys schwarz schalten bzw. wieder einschalten – die Kamera läuft weiter">' + (LINK.dimmed ? 'Handy-Bildschirm einschalten' : 'Handy-Bildschirm abdunkeln') + '</button></div>';
 }
 ACT.remAex = () => aexStart();
+ACT.remDim = () => { if (!dcSend({ t: 'dim', on: !LINK.dimmed })) toast('Handy nicht erreichbar', 'warn'); };
+ACT.camDimOn = () => camDim(true);
+/* Handy: Bildschirm schwarz schalten, Kamera und Übertragung laufen weiter.
+   Ein Web-App kann das Display nicht ausschalten (dann würde Chrome die Kamera anhalten) –
+   ein schwarzes Bild ohne Vorschau spart bei OLED-Displays fast die ganze Anzeige-Energie, die Vorschau entfällt zusätzlich. */
+function camDim(on) {
+  let ov = document.getElementById('camDim');
+  if (!on) {
+    if (!ov) return; ov.remove(); LINK.camDimmed = false;
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+    const pv = $('#camPrev'); if (pv && LINK.cam && LINK.cam.stream) pasteVideoFrom(pv, LINK.cam.stream);
+    dcSend({ t: 'dimres', on: false }); return;
+  }
+  if (ov) return;
+  ov = document.createElement('div'); ov.id = 'camDim';
+  ov.innerHTML = '<span>Bildschirm abgedunkelt · Kamera läuft weiter<br>Zweimal tippen zum Aufwecken</span>';
+  document.body.appendChild(ov); LINK.camDimmed = true;
+  const pv = $('#camPrev'); if (pv) { try { pv.pause(); pv.srcObject = null; } catch (e) { } }
+  try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); } catch (e) { }
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { });
+  setTimeout(() => { const s = ov.querySelector('span'); if (s) s.style.opacity = '0'; }, 4000);
+  let last = 0;
+  ov.addEventListener('pointerdown', e => { e.preventDefault(); const t = Date.now(); if (t - last < 450) camDim(false); else { last = t; const s = ov.querySelector('span'); if (s) { s.style.opacity = '.5'; clearTimeout(ov._t); ov._t = setTimeout(() => { s.style.opacity = '0'; }, 2500); } } });
+  dcSend({ t: 'dimres', on: true });
+}
 
 /* ===== Teil 5: Start ===== */
 function cameraBlocked() {
