@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DartCam – kamerabasierte Dart-Zählung</title>
+<meta name="claude:search" content="Dart-Zähler als Web-App (Prototyp): Eine Kamera filmt die Dartscheibe, per Bilderkennung im Browser werden Darts, Flight-Farben und Punkte erkannt. Mit Spielerverwaltung, Probewurf, Bull-Wurf, 501 Double-Out, Legs, Undo, Statistik und Historie, Diagnosemodus und Simulator. Dunkles Scoreboard-Design in deutscher Sprache; ähnlich wie Autodarts.">
+<style>
+:root{--bg:#0d1117;--panel:#151b25;--panel2:#1b2330;--line:#2a3547;--text:#e8edf5;--muted:#8d9bb3;--accent:#3ddc97;--amber:#ffb347;--bad:#ff6161;--info:#5aa9ff;--r:12px;--num:"Bahnschrift","DIN Alternate","Arial Narrow",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h3{margin:0 0 10px;font-size:15px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.muted{color:var(--muted)}.small{font-size:12px}.mt{margin-top:10px}.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.ok-t{color:var(--accent)}.warn-t{color:var(--amber)}.bust-t{color:var(--bad)}
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px 16px;background:rgba(13,17,23,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--num);font-size:20px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#c0392b 0 18%,#1b2330 19% 38%,#2c7a4b 39% 58%,#1b2330 59% 78%,#c0392b 79%);display:inline-block;box-shadow:0 0 0 1px var(--line)}
+#tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--text);background:var(--panel)}.tab.on{color:var(--text);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--accent)}
+#notice{display:none;margin:10px 16px 0;padding:10px 14px;border:1px solid #5a4a1f;background:#2a2412;border-radius:var(--r);color:#f2deaa}
+main{display:grid;grid-template-columns:minmax(420px,1.3fr) minmax(380px,1fr);gap:14px;padding:14px 16px 40px;align-items:start}
+main.single{grid-template-columns:minmax(0,1fr);max-width:1100px;margin:0 auto}
+#videoPane{position:sticky;top:62px}
+.vwrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);line-height:0}
+#view{width:100%;height:auto;display:block;min-height:200px;background:#05070a;cursor:crosshair}
+#loupe{position:absolute;display:none;width:150px;height:150px;border:2px solid #ffdd33;border-radius:50%;pointer-events:none;background:#000;box-shadow:0 4px 16px #000a}
+#pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:var(--panel)}
+.pill.ok{border-color:#1f6b4d;color:var(--accent)}.pill.warn{border-color:#6b5320;color:var(--amber)}.pill.bad{border-color:#7a2b2b;color:var(--bad)}.pill.off{color:var(--muted)}
+#srcBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card.cta{background:transparent;border-style:dashed}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.num.done{background:var(--accent);color:#06210f;border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center}.row.wrap{flex-wrap:wrap}.row.end{justify-content:flex-end}.grow{flex:1;min-width:0}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover:not(:disabled){border-color:#4a5d7c;background:#222d3e}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.small{padding:3px 9px;font-size:12px}.btn.big{padding:12px 18px;font-size:16px;font-weight:600}
+.btn.primary{background:var(--accent);color:#06210f;border-color:var(--accent);font-weight:600}.btn.primary:hover:not(:disabled){background:#5fe8ad}
+.btn.ghost{background:transparent}.btn.danger{background:#6d2323;border-color:#a33}
+.btn.file{display:inline-block}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+select,input[type=text],input[type=number],textarea{background:#0f141c;border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+input[type=text]{width:100%}
+label.chk{display:inline-flex;gap:6px;align-items:center}
+.note{padding:9px 12px;border-radius:9px;margin-top:10px;border:1px solid var(--line);background:var(--panel2);font-size:13px}
+.note.bad{border-color:#7a2b2b;background:#2a1717;color:#ffc0c0}.note.warn{border-color:#6b5320;background:#2a2412;color:#f2deaa}.note.ok{border-color:#1f6b4d;background:#12261d;color:#bdf0d7}
+.note ul{margin:4px 0 4px 18px;padding:0}
+.calgrid{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}.boardsvg{width:100%;max-width:150px}
+.calstep{font-size:15px;font-weight:600;margin:0 0 6px}
+.refbox{border:1px dashed var(--line);border-radius:10px;padding:10px}
+.plist{display:grid;gap:6px;margin-bottom:8px}.prow{display:flex;gap:8px;align-items:center}.pno{width:20px;text-align:center;color:var(--muted)}
+.rules{display:flex;flex-wrap:wrap;gap:12px}.rules label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.rules select{color:var(--text)}
+.prompt{font-size:18px;padding:14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);margin-bottom:10px}.prompt.ok{border-color:#1f6b4d;background:#12261d}
+.trials{display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.trow.cur{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}.trow.win{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.trow.dim{opacity:.5}
+.tmid{flex:1;min-width:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #fff4;vertical-align:middle}.sw.lg{width:30px;height:30px;flex:none}
+.chipst{padding:2px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.chipst.ok{color:var(--accent);border-color:#1f6b4d}.chipst.warn{color:var(--amber);border-color:#6b5320}.chipst.info{color:var(--info);border-color:#244b78}.chipst.off{color:var(--muted)}
+.sbhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.banner{padding:9px 12px;border-radius:9px;margin-bottom:8px;font-weight:600;border:1px solid var(--line);background:var(--panel2)}
+.banner.leg{background:#12261d;border-color:#1f6b4d;color:#bdf0d7}.banner.bust{background:#2a1717;border-color:#7a2b2b;color:#ffc0c0}.banner.round{background:#13233a;border-color:#244b78;color:#bcdcff}.banner.assign{background:#2a2412;border-color:#6b5320;color:#f2deaa;font-weight:500}.banner.pull{color:var(--muted);font-weight:500}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);position:relative}
+.pl.cur{border-color:var(--amber);box-shadow:0 0 0 2px #ffb34744,0 0 24px #ffb34722}.pl.win{border-color:var(--accent);box-shadow:0 0 0 2px #3ddc9744}
+.plhead{display:flex;align-items:center;gap:7px}.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.legs{min-width:22px;text-align:center;font-family:var(--num);font-weight:700;background:#0d1117;border-radius:6px;padding:0 6px;border:1px solid var(--line)}
+.rem{font-family:var(--num);font-size:60px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}.rem.bust{color:var(--bad)}
+.turn{display:flex;align-items:center;gap:8px;margin-top:4px}.chips{display:flex;gap:4px;flex-wrap:wrap}.tsum{margin-left:auto;font-family:var(--num);font-size:18px;font-weight:700}.tsum.dim{opacity:.55}
+.chip{display:inline-flex;align-items:baseline;gap:3px;min-width:38px;justify-content:center;padding:3px 7px;border-radius:7px;background:#0d1117;border:1px solid var(--line);cursor:pointer;font-weight:600;font-size:13px}
+.chip small{font-size:10px;color:var(--muted);font-weight:400}.chip.empty{color:var(--line);cursor:default}.chip.dim{opacity:.55}.chip.void{opacity:.35;text-decoration:line-through}.chip.bust{border-color:var(--bad);color:var(--bad)}.chip.auto{color:var(--muted)}.chip.man{border-color:#6b5320}.chip.edge{box-shadow:0 0 0 1px var(--amber) inset}
+.chip:hover{border-color:var(--info)}
+.rnd,.stl{margin-top:4px}.crown{color:var(--amber);font-weight:600}
+.chk{margin-top:6px;padding:5px 8px;border-radius:8px;background:#1a2b22;border:1px solid #1f6b4d;color:#bdf0d7;font-size:12.5px}
+.roundline{margin-top:10px;padding:8px 12px;border-radius:9px;background:#13233a;border:1px solid #244b78;color:#bcdcff}
+.hist{max-height:300px;overflow:auto}.hrow{display:grid;grid-template-columns:26px 120px 1fr 56px 70px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #1d2635}
+.hn{color:var(--muted)}.hp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hs{font-family:var(--num);font-weight:700;text-align:right}.hr{color:var(--muted);text-align:right}
+.tbl{width:100%;border-collapse:collapse}.tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}.tbl td{padding:7px 8px;border-bottom:1px solid #1d2635}.tbl td.num{font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums}
+.gh{margin-bottom:12px}
+.det{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel2)}.det.ign{opacity:.6}.det img,.noimg{width:96px;height:96px;border-radius:8px;flex:none;background:#000}
+.dbody{min-width:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:10px}.kv div{display:flex;flex-direction:column;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px}.kv b{font-size:14px}
+.log{max-height:380px;overflow:auto;font-size:12.5px}
+.lrow{display:grid;grid-template-columns:62px 88px 1fr;gap:8px;padding:4px 0;border-bottom:1px solid #1b2431}.lrow.warn .lm{color:var(--amber)}.lrow.error .lm{color:var(--bad)}.lc{color:var(--muted)}.lth{width:44px;height:44px;border-radius:5px;vertical-align:middle;margin-left:6px}
+.srow{margin-bottom:14px}.srow label{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:3px}.sval{color:var(--accent);font-family:var(--num)}.srow input[type=range]{width:100%;accent-color:var(--accent)}
+.help ol,.help ul{padding-left:20px}.help li{margin-bottom:6px}.help h3{margin-top:14px}
+.simp{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.swb{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}.swb.sel{border-color:#fff}
+#toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:380px}
+.toast{padding:10px 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 6px 24px #000a;transition:opacity .4s,transform .4s}.toast.out{opacity:0;transform:translateX(20px)}
+.toast.ok{border-color:#1f6b4d}.toast.warn{border-color:#6b5320;color:#f2deaa}.toast.bad{border-color:#7a2b2b;color:#ffc0c0}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;place-items:center;padding:16px}#modal.open{display:grid}
+.dlg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.multrow{display:flex;gap:6px;margin-bottom:8px}.multrow .btn{flex:1}.numpad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.btn.num{padding:10px 0;font-family:var(--num);font-size:18px;text-align:center}
+.dlg textarea{width:100%}
+
+
+.pbadge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--pc);color:#0b0f14;font-weight:800;font-size:13px;margin-right:6px;flex:none}
+.profs{display:flex;flex-wrap:wrap;gap:8px}
+.prof{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--panel2,#161c25);color:inherit;border-radius:22px;padding:9px 16px;font-size:16px;cursor:pointer;min-height:44px}
+.prof.on{border-color:var(--accent);background:#173327}.prof:disabled{opacity:.4}
+.newpl input{flex:1;min-width:180px}
+.orow{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}.oname{font-size:17px}.obtn{margin-left:auto;display:inline-flex;gap:4px}
+.banner.turnnow{display:flex;align-items:center;font-size:18px;background:#13202f;border-color:#2b4b6f}
+tr.click{cursor:pointer}tr.click:hover td{background:#18212c}
+.linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 12px}.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.kpis b{display:block;font-size:22px}.kpis span{font-size:12px;color:var(--muted)}
+.tscroll{max-height:50vh;overflow:auto}
+main.zen .pbadge{min-width:34px;height:34px;font-size:18px;border-radius:17px}
+#linkNotice{display:none;margin:10px 16px 0;padding:10px 14px;border:1px solid #7a2b2b;background:#2a1717;border-radius:var(--r);color:#ffc0c0}
+#pair{position:fixed;inset:0;z-index:70;background:#070a0f;overflow:auto;padding:14px}
+.pairbox{max-width:1150px;margin:0 auto}
+.pairhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.pairhead h2{margin:0;font-size:21px}
+.pairgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(300px,1.2fr);gap:20px;align-items:start}
+.psteps{padding-left:22px;margin:0 0 10px}.psteps li{margin-bottom:12px;padding:9px 12px;border-radius:10px;border:1px solid transparent;opacity:.62}.psteps li.on{opacity:1;border-color:var(--accent);background:var(--panel)}
+.qrc{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:10px;background:#fff;image-rendering:pixelated}
+.scanv{display:block;width:100%;max-height:62vh;border-radius:12px;background:#000;object-fit:contain}
+.center{justify-content:center;text-align:center}
+.pairmsg{padding:30px;text-align:center;font-size:18px}
+.codebox{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.codebox summary{cursor:pointer;color:var(--muted)}.codebox textarea{width:100%;margin-top:8px}
+body.camrole{background:#080b10}#camRole{display:none;min-height:100vh;padding:14px}.crbox{max-width:680px;margin:0 auto}
+.nudge{align-items:center}.nudgepad{display:inline-flex;gap:4px;margin-left:auto}
+#view.cal{touch-action:none;cursor:crosshair}
+main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}main.zen .rem{font-size:clamp(80px,13vw,170px)}main.zen .pgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}main.zen .chip{font-size:20px;padding:6px 12px}main.zen .tsum{font-size:30px}main.zen .nm{font-size:22px}
+@media (pointer:coarse){
+  .btn{padding:11px 16px;min-height:44px}.btn.small{padding:8px 13px;min-height:40px;font-size:13px}.btn.big{min-height:54px}
+  .tab{padding:12px 14px;min-height:44px}
+  select,input[type=text],input[type=number]{min-height:44px;padding:8px 11px}
+  .chip{padding:8px 11px;min-width:50px;font-size:15px}
+  label.chk input{width:22px;height:22px}.swb{width:36px;height:36px}
+  .rem{font-size:72px}.numpad{gap:8px}.btn.num{padding:14px 0}
+  .toast{font-size:15px}
+}
+@media (max-width:760px){.pairgrid{grid-template-columns:1fr}}
+@media (min-width:1001px) and (max-width:1400px){main{grid-template-columns:minmax(380px,1.15fr) minmax(360px,1fr)}.rem{font-size:54px}}
+@media (max-width:1000px){main{grid-template-columns:1fr}#videoPane{position:static}.calgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><i></i>DartCam</div><nav id="tabs"></nav><button class="btn" data-act="zen" id="zenBtn" title="Nur Spielstand, groß">Großanzeige</button><button class="btn" data-act="fs" id="fsBtn" title="Vollbild">⛶</button><button class="btn danger" data-act="resetOpen" title="Neues Spiel beginnen">Reset</button></header>
+<div id="notice"></div>
+<div id="linkNotice"></div>
+<main id="main">
+  <section id="videoPane">
+    <div id="pills"></div>
+    <div class="vwrap"><canvas id="view" width="960" height="540"></canvas><canvas id="loupe" width="150" height="150"></canvas></div>
+    <div id="srcBar" class="mt"></div>
+    <div id="simPanel"></div>
+  </section>
+  <section id="panel"></section>
+</main>
+<div id="camRole"></div>
+<div id="toasts"></div>
+<div id="modal"></div>
+<script>
+/* ===========================================================
+   DartCam – Kernlogik (reines JavaScript, ohne DOM)
+   Geometrie · Wertung · Regeln · Statistik · Bildverarbeitung
+   =========================================================== */
+(function (root) {
+'use strict';
+
+const D2R = Math.PI / 180;
+const BOARD = { R_BULL: 6.35, R_OBULL: 15.9, R_T_IN: 99, R_T_OUT: 107, R_D_IN: 162, R_D_OUT: 170 };
+const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const CAL_ANGLES = [9, 99, 189, 279]; // Grenzen 20|1, 6|10, 3|19, 11|14 (Uhrzeigersinn ab oben)
+
+/* ---------- Matrizen / Homographie ---------- */
+function solve(A, b) {
+  const n = b.length;
+  const M = A.map((r, i) => r.concat([b[i]]));
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-12) return null;
+    const tmp = M[c]; M[c] = M[p]; M[p] = tmp;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = M[r][c] / M[c][c];
+      for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+}
+function homography(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  const h = solve(A, b);
+  if (!h) return null;
+  h.push(1);
+  return h;
+}
+function applyH(H, x, y) {
+  const w = H[6] * x + H[7] * y + H[8];
+  return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+}
+function invH(H) {
+  const a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7], i = H[8];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+  const det = a * A + b * B + c * C;
+  if (Math.abs(det) < 1e-14) return null;
+  return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det,
+    B / det, (a * i - c * g) / det, -(a * f - c * d) / det,
+    C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
+}
+/* Kalibrierung aus 4 Bildpunkten (Doppelring-Außenkante an den Feldgrenzen 20|1, 6|10, 3|19, 11|14) */
+function calibrate(imgPts) {
+  const R = BOARD.R_D_OUT;
+  const dst = CAL_ANGLES.map(a => [R * Math.sin(a * D2R), -R * Math.cos(a * D2R)]);
+  const Hib = homography(imgPts, dst);          // Bild -> Scheibe (mm)
+  if (!Hib) return null;
+  const Hbi = invH(Hib);                         // Scheibe (mm) -> Bild
+  if (!Hbi) return null;
+  return { Hib, Hbi };
+}
+function pxPerMm(Hbi) {
+  const o = applyH(Hbi, 0, 0), a = applyH(Hbi, 50, 0), b = applyH(Hbi, 0, 50);
+  return (Math.hypot(a[0] - o[0], a[1] - o[1]) + Math.hypot(b[0] - o[0], b[1] - o[1])) / 100;
+}
+/* Brennweite und Fluchtpunkt der Scheibennormalen schätzen (Hauptpunkt = Bildmitte) */
+function cameraFromH(Hbi, W, H) {
+  const cx = W / 2, cy = H / 2;
+  const h1 = [Hbi[0] - cx * Hbi[6], Hbi[3] - cy * Hbi[6], Hbi[6]];
+  const h2 = [Hbi[1] - cx * Hbi[7], Hbi[4] - cy * Hbi[7], Hbi[7]];
+  const out = { f: null, vn: [cx, cy], ok: false };
+  const den = h1[2] * h2[2];
+  if (Math.abs(den) > 1e-12) {
+    const f2 = -(h1[0] * h2[0] + h1[1] * h2[1]) / den;
+    if (f2 > 0 && isFinite(f2)) {
+      const f = Math.sqrt(f2);
+      if (f > 0.35 * W && f < 4 * W) {
+        const r1 = [h1[0] / f, h1[1] / f, h1[2]], r2 = [h2[0] / f, h2[1] / f, h2[2]];
+        const n = [r1[1] * r2[2] - r1[2] * r2[1], r1[2] * r2[0] - r1[0] * r2[2], r1[0] * r2[1] - r1[1] * r2[0]];
+        if (Math.abs(n[2]) > 1e-6) {
+          const vx = f * n[0] / n[2] + cx, vy = f * n[1] / n[2] + cy;
+          if (isFinite(vx) && isFinite(vy) && Math.abs(vx - cx) < 6 * W && Math.abs(vy - cy) < 6 * W) {
+            out.f = f; out.vn = [vx, vy]; out.ok = true;
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------- Wertung ---------- */
+function dartLabel(d) {
+  if (!d.mult) return '–';
+  if (d.seg === 25) return d.mult === 2 ? 'BULL' : '25';
+  return (d.mult === 3 ? 'T' : d.mult === 2 ? 'D' : 'S') + d.seg;
+}
+function mkDart(seg, mult, extra) {
+  const d = { seg: seg, mult: mult, score: seg * mult };
+  if (!mult || !seg) { d.seg = 0; d.mult = 0; d.score = 0; }
+  d.label = dartLabel(d);
+  return Object.assign(d, extra || {});
+}
+function sectorAt(x, y) {
+  const ang = (Math.atan2(x, -y) / D2R + 360) % 360;
+  return SECTORS[Math.floor(((ang + 9) % 360) / 18)];
+}
+function scoreAt(x, y) {
+  const r = Math.hypot(x, y);
+  if (r > BOARD.R_D_OUT) return mkDart(0, 0, { r: r, out: true });
+  if (r <= BOARD.R_BULL) return mkDart(25, 2, { r: r });
+  if (r <= BOARD.R_OBULL) return mkDart(25, 1, { r: r });
+  const seg = sectorAt(x, y);
+  let mult = 1;
+  if (r >= BOARD.R_D_IN) mult = 2;
+  else if (r >= BOARD.R_T_IN && r <= BOARD.R_T_OUT) mult = 3;
+  return mkDart(seg, mult, { r: r });
+}
+/* Abstand (mm) zur nächsten Wertungsgrenze – kleine Werte = Grenzfall */
+function boundaryMargin(x, y) {
+  const r = Math.hypot(x, y);
+  const rings = [BOARD.R_BULL, BOARD.R_OBULL, BOARD.R_T_IN, BOARD.R_T_OUT, BOARD.R_D_IN, BOARD.R_D_OUT];
+  let best = Infinity, kind = 'Ring';
+  for (const b of rings) { const d = Math.abs(r - b); if (d < best) { best = d; kind = 'Ring'; } }
+  if (r > BOARD.R_OBULL && r < BOARD.R_D_OUT + 5) {
+    const ang = (Math.atan2(x, -y) / D2R + 360 + 9) % 18;
+    const dAng = Math.min(ang, 18 - ang) * D2R;
+    const d = r * Math.sin(dAng);
+    if (d < best) { best = d; kind = 'Feldgrenze'; }
+  }
+  return { mm: best, kind: kind };
+}
+
+/* ---------- Farbe ---------- */
+function rgb2lab(r, g, b) {
+  const f = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const R = f(r), G = f(g), B = f(b);
+  const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+  const Y = (R * 0.2126 + G * 0.7152 + B * 0.0722);
+  const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const h = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const fx = h(X), fy = h(Y), fz = h(Z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d > 0) {
+    if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return [h, mx ? d / mx : 0, mx];
+}
+function deltaE(l1, l2, wL) {
+  if (wL === undefined) wL = 0.6;
+  const dL = (l1[0] - l2[0]) * wL, da = l1[1] - l2[1], db = l1[2] - l2[2];
+  return Math.sqrt(dL * dL + da * da + db * db);
+}
+/* Dart-Farbe den Spielern zuordnen. players: [{color:{lab}|null}] */
+function matchPlayer(color, players, tol, onlyIdx) {
+  const cand = [];
+  players.forEach((p, i) => {
+    if (!p.color) return;
+    if (onlyIdx && onlyIdx.indexOf(i) < 0) return;
+    cand.push({ i: i, d: deltaE(color.lab, p.color.lab) });
+  });
+  cand.sort((a, b) => a.d - b.d);
+  if (!cand.length) return { idx: -1, d: null, second: null, conf: 0, ranking: [] };
+  const best = cand[0], second = cand[1] || null;
+  let conf = Math.max(0, Math.min(1, (tol - best.d) / tol));
+  if (second) conf *= Math.max(0, Math.min(1, (second.d - best.d) / 10));
+  return { idx: best.i, d: best.d, second: second ? second.d : null, conf: conf, ranking: cand };
+}
+
+/* ---------- Spielregeln / Engine ---------- */
+function outOk(out, d) {
+  if (!d.mult) return false;
+  if (out === 'straight') return true;
+  if (out === 'master') return d.mult === 2 || d.mult === 3;
+  return d.mult === 2;
+}
+function newLeg(start) { return { start: start, turns: [], winner: null, done: false }; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function newGame(players, cfg, first) {
+  return {
+    id: uid(), startedAt: Date.now(),
+    cfg: { start: cfg.start || 501, out: cfg.out || 'double', in: cfg.in || 'straight' },
+    players: players.map(p => ({ name: p.name, color: p.color || null })),
+    first: first || 0, legs: [newLeg(first || 0)]
+  };
+}
+function curLeg(g) { return g.legs[g.legs.length - 1]; }
+
+function evalLeg(g, leg) {
+  const n = g.players.length, cfg = g.cfg;
+  const rem = new Array(n).fill(cfg.start), inn = new Array(n).fill(cfg.in !== 'double');
+  const turns = []; let winner = null;
+  leg.turns.forEach((t, ti) => {
+    const R = { ti: ti, p: t.p, startRem: rem[t.p], startIn: inn[t.p], score: 0, bust: false, finish: false, used: 0, voidFrom: -1, perDart: [], closed: !!t.closed, round: Math.floor(ti / n), voidTurn: false };
+    if (winner !== null) { R.voidTurn = true; R.remAfter = rem[t.p]; R.complete = true; turns.push(R); return; }
+    let r = rem[t.p], i2 = inn[t.p], sc = 0;
+    for (let k = 0; k < t.darts.length; k++) {
+      const d = t.darts[k];
+      if (R.bust || R.finish) { if (R.voidFrom < 0) R.voidFrom = k; R.perDart.push({ void: true }); continue; }
+      R.used++;
+      let v = d.mult ? d.seg * d.mult : 0;
+      if (!i2) { if (d.mult === 2) i2 = true; else v = 0; }
+      const nr = r - v;
+      let st = 'ok';
+      if (nr < 0) st = 'bust';
+      else if (nr === 0) st = outOk(cfg.out, d) ? 'finish' : 'bust';
+      else if (nr === 1 && cfg.out !== 'straight') st = 'bust';
+      if (st === 'bust') R.bust = true; else { r = nr; sc += v; if (st === 'finish') R.finish = true; }
+      R.perDart.push({ v: v, st: st, rem: st === 'bust' ? R.startRem : r });
+    }
+    if (R.bust) { r = R.startRem; i2 = R.startIn; sc = 0; }
+    R.score = sc; R.remAfter = r; rem[t.p] = r; inn[t.p] = i2;
+    R.complete = R.bust || R.finish || R.used >= 3;
+    if (R.finish) winner = t.p;
+    turns.push(R);
+  });
+  const last = leg.turns[leg.turns.length - 1];
+  let cur;
+  if (!last) cur = leg.start; else if (last.closed) cur = (last.p + 1) % n; else cur = last.p;
+  const lastR = turns[turns.length - 1] || null;
+  const open = last && !last.closed ? lastR : null;
+  const rounds = [];
+  for (let s = 0; s < turns.length; s += n) {
+    const part = turns.slice(s, s + n).filter(x => !x.voidTurn);
+    const complete = part.length === n && part.every(x => x.closed);
+    let winners = [], best = 0;
+    if (complete) {
+      best = Math.max.apply(null, part.map(x => x.score));
+      if (best > 0) winners = part.filter(x => x.score === best).map(x => x.p);
+    }
+    rounds.push({ n: s / n + 1, turns: part.map(x => ({ p: x.p, score: x.score, bust: x.bust })), complete: complete, winners: winners, best: best });
+  }
+  return { turns: turns, rem: rem, inn: inn, winner: winner, cur: cur, open: open, pendingPull: !!(open && open.complete), rounds: rounds };
+}
+
+/* Bereinigt Wurflisten nach Änderungen: überzählige Darts entfernen, Folge-Aufnahmen nach Leg-Ende kappen */
+function normalize(g) {
+  const leg = curLeg(g);
+  let ev = evalLeg(g, leg), truncated = false;
+  ev.turns.forEach((R, ti) => {
+    if (R.voidTurn) return;
+    if (R.voidFrom >= 0) leg.turns[ti].darts.length = R.voidFrom;
+  });
+  if (ev.winner !== null) {
+    const wi = ev.turns.findIndex(R => R.finish);
+    if (wi >= 0 && wi < leg.turns.length - 1) { leg.turns.length = wi + 1; truncated = true; }
+  }
+  // Letzte, offene, leere Aufnahme entfernen
+  let last = leg.turns[leg.turns.length - 1];
+  if (last && !last.closed && last.darts.length === 0) leg.turns.pop();
+  ev = evalLeg(g, leg);
+  return { ev: ev, truncated: truncated };
+}
+function finalizeLegIfWon(g) {
+  const leg = curLeg(g);
+  const ev = evalLeg(g, leg);
+  if (ev.winner !== null) {
+    const last = leg.turns[leg.turns.length - 1];
+    if (last && last.closed) {
+      leg.winner = ev.winner; leg.done = true;
+      g.legs.push(newLeg((leg.start + 1) % g.players.length));
+      return ev.winner;
+    }
+  }
+  return null;
+}
+function closeTurn(g, opts) {
+  opts = opts || {};
+  const n = g.players.length;
+  let leg = curLeg(g);
+  let ev = evalLeg(g, leg);
+  let last = leg.turns[leg.turns.length - 1];
+  if (!last || last.closed) {
+    if (!opts.allowEmpty) return { ok: false };
+    leg.turns.push({ p: ev.cur, darts: [], closed: false });
+    last = leg.turns[leg.turns.length - 1];
+    ev = evalLeg(g, leg);
+  }
+  const R = ev.turns[ev.turns.length - 1];
+  if (!R.finish && !R.bust) {
+    for (let k = R.used; k < 3; k++) last.darts.push(mkDart(0, 0, { auto: true }));
+  }
+  last.closed = true;
+  const legWon = finalizeLegIfWon(g);
+  const ev2 = evalLeg(g, legWon !== null ? g.legs[g.legs.length - 2] : curLeg(g));
+  const rr = ev2.rounds[ev2.rounds.length - 1];
+  const t = ev2.turns[ev2.turns.length - 1];
+  const roundDone = (rr && rr.complete && t && (t.ti % n === n - 1)) ? rr : null;
+  return { ok: true, legWon: legWon, round: roundDone, turn: t };
+}
+function addDart(g, dart) {
+  let leg = curLeg(g);
+  const info = { autoClosed: false, legWon: null };
+  let ev = evalLeg(g, leg);
+  let last = leg.turns[leg.turns.length - 1];
+  if (last && !last.closed && ev.pendingPull) {
+    const r = closeTurn(g, {});
+    info.autoClosed = true; info.legWon = r.legWon; info.round = r.round;
+    leg = curLeg(g); last = leg.turns[leg.turns.length - 1];
+  }
+  if (!last || last.closed) {
+    ev = evalLeg(g, leg);
+    leg.turns.push({ p: ev.cur, darts: [], closed: false });
+    last = leg.turns[leg.turns.length - 1];
+  }
+  last.darts.push(dart);
+  const nm = normalize(g);
+  info.ev = nm.ev;
+  return info;
+}
+function undoDart(g) {
+  let leg = curLeg(g);
+  if (!leg.turns.length) {
+    if (g.legs.length < 2) return false;
+    g.legs.pop(); leg = curLeg(g); leg.done = false; leg.winner = null;
+    const lt = leg.turns[leg.turns.length - 1]; if (lt) lt.closed = false;
+  }
+  let last = leg.turns[leg.turns.length - 1];
+  if (!last) return false;
+  if (last.closed) { last.closed = false; last.darts = last.darts.filter(d => !d.auto); }
+  last.darts.pop();
+  normalize(g);
+  return true;
+}
+function undoTurn(g) {
+  let leg = curLeg(g);
+  if (!leg.turns.length) {
+    if (g.legs.length < 2) return false;
+    g.legs.pop(); leg = curLeg(g); leg.done = false; leg.winner = null;
+    const lt = leg.turns[leg.turns.length - 1]; if (lt) lt.closed = false;
+  }
+  if (!leg.turns.length) return false;
+  leg.turns.pop();
+  normalize(g);
+  return true;
+}
+/* Dart in aktuellem Leg korrigieren (nd = neuer Dart) / löschen (nd = null) / nachtragen */
+function editDart(g, ti, di, nd) {
+  const leg = curLeg(g); const t = leg.turns[ti]; if (!t) return null;
+  if (nd) t.darts[di] = nd; else t.darts.splice(di, 1);
+  return normalize(g);
+}
+function insertDart(g, ti, nd) {
+  const leg = curLeg(g); let t = leg.turns[ti];
+  if (!t) {
+    const ev = evalLeg(g, leg);
+    leg.turns.push({ p: ev.cur, darts: [], closed: false }); t = leg.turns[leg.turns.length - 1];
+  }
+  t.darts = t.darts.filter(d => !d.auto);
+  t.darts.push(nd);
+  const wasClosed = t.closed;
+  const r = normalize(g);
+  if (wasClosed) { t.closed = true; }
+  return r;
+}
+function cloneGame(g) { return JSON.parse(JSON.stringify(g)); }
+
+/* ---------- Checkout-Vorschlag ---------- */
+const ALL_DARTS = (function () {
+  const a = [];
+  for (let n = 1; n <= 20; n++) { a.push(mkDart(n, 1)); a.push(mkDart(n, 2)); a.push(mkDart(n, 3)); }
+  a.push(mkDart(25, 1)); a.push(mkDart(25, 2));
+  return a;
+})();
+const DBL_PREF = [20, 16, 8, 10, 12, 18, 4, 6, 14, 2, 22, 24, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 25];
+const checkoutCache = {};
+function checkout(rem, dartsLeft, out) {
+  if (rem < 1 || dartsLeft < 1) return null;
+  const key = rem + '|' + dartsLeft + '|' + out;
+  if (key in checkoutCache) return checkoutCache[key];
+  let best = null, bestCost = Infinity;
+  const FIN = { 20: 0, 16: 0.2, 18: 0.4, 12: 0.5, 10: 0.5, 8: 0.6, 14: 0.8, 6: 1.2, 4: 1.4, 2: 2.0, 25: 1.6 };
+  function pref(d, finisher) {
+    if (finisher) return 3 * (d.mult === 2 ? (d.seg in FIN ? FIN[d.seg] : 1.5) : (d.mult === 3 ? 1 : 0.5));
+    if (d.mult === 3) return Math.pow(20 - d.seg, 1.5) * 0.2;
+    if (d.seg === 25) return d.mult === 2 ? 2.5 : 3;
+    return d.mult === 1 ? (20 - d.seg) * 0.05 : 6;
+  }
+  function rec(left, k, path, cost) {
+    for (const d of ALL_DARTS) {
+      const nr = left - d.score;
+      if (nr < 0) continue;
+      if (nr === 0) {
+        if (outOk(out, d)) {
+          const total = cost + (k + 1) * 1000 + pref(d, true);
+          if (total < bestCost) { bestCost = total; best = path.concat([d]); }
+        }
+        continue;
+      }
+      if (nr === 1 && out !== 'straight') continue;
+      if (k + 1 < dartsLeft) rec(nr, k + 1, path.concat([d]), cost + pref(d, false) * 0.3 * (dartsLeft - k));
+    }
+  }
+  rec(rem, 0, [], 0);
+  checkoutCache[key] = best ? best.map(d => d.label) : null;
+  return checkoutCache[key];
+}
+
+/* ---------- Statistik ---------- */
+function playerStats(g, opts) {
+  opts = opts || {};
+  const n = g.players.length;
+  const st = g.players.map(p => ({ name: p.name, points: 0, darts: 0, best: 0, n180: 0, legsWon: 0, legsPlayed: 0, avg: 0 }));
+  g.legs.forEach((leg, li) => {
+    const isCur = li === g.legs.length - 1 && !leg.done;
+    if (isCur && !opts.live && !opts.includeCurrent) return;
+    const ev = evalLeg(g, leg);
+    ev.turns.forEach(R => {
+      if (R.voidTurn) return;
+      const s = st[R.p];
+      const darts = R.finish ? R.used : (R.closed ? 3 : R.used);
+      s.points += R.score; s.darts += darts;
+      if (R.score > s.best) s.best = R.score;
+      if (R.score === 180 && !R.bust) s.n180++;
+    });
+    if (leg.done) { st[leg.winner].legsWon++; st.forEach(s => s.legsPlayed++); }
+  });
+  st.forEach(s => { s.avg = s.darts ? s.points / s.darts * 3 : 0; });
+  return st;
+}
+function compactGame(g, endedAt, includeCurrent) {
+  return {
+    v: 1, id: g.id, startedAt: g.startedAt, endedAt: endedAt || Date.now(), cfg: g.cfg,
+    players: g.players.map(p => p.name), first: g.first, includeCurrent: !!includeCurrent,
+    legs: g.legs.map(l => ({ start: l.start, done: l.done, winner: l.winner, turns: l.turns.map(t => ({ p: t.p, c: t.closed ? 1 : 0, d: t.darts.map(d => [d.seg, d.mult]) })) }))
+      .filter((l, i, a) => l.turns.length || l.done || i < a.length - 1)
+  };
+}
+function expandGame(c) {
+  return {
+    id: c.id, startedAt: c.startedAt, cfg: c.cfg, first: c.first,
+    players: c.players.map(n => ({ name: n })),
+    legs: c.legs.map(l => ({ start: l.start, done: l.done, winner: l.winner, turns: l.turns.map(t => ({ p: t.p, closed: !!t.c, darts: t.d.map(x => mkDart(x[0], x[1])) })) }))
+  };
+}
+function gameStatsFromCompact(c) {
+  const g = expandGame(c);
+  if (!g.legs.length) return [];
+  return playerStats(g, { includeCurrent: c.includeCurrent });
+}
+function localDay(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function aggregateAllTime(games) {
+  const map = {};
+  games.forEach(c => {
+    const st = gameStatsFromCompact(c);
+    st.forEach(s => {
+      const key = s.name.trim().toLowerCase();
+      const a = map[key] || (map[key] = { name: s.name, games: 0, legsPlayed: 0, legsWon: 0, points: 0, darts: 0, best: 0, n180: 0, avg: 0 });
+      a.games++; a.legsPlayed += s.legsPlayed; a.legsWon += s.legsWon; a.points += s.points; a.darts += s.darts;
+      if (s.best > a.best) a.best = s.best; a.n180 += s.n180;
+    });
+  });
+  const arr = Object.keys(map).map(k => map[k]);
+  arr.forEach(a => { a.avg = a.darts ? a.points / a.darts * 3 : 0; });
+  arr.sort((x, y) => y.avg - x.avg);
+  return arr;
+}
+
+/* ===========================================================
+   Bildverarbeitung (reine Pixelarrays, RGBA)
+   =========================================================== */
+function makeROI(Hib, Hbi, W, H, Rctx) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let a = 0; a < 360; a += 4) {
+    const p = applyH(Hbi, Rctx * Math.sin(a * D2R), -Rctx * Math.cos(a * D2R));
+    if (!isFinite(p[0]) || !isFinite(p[1])) continue;
+    x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+  }
+  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+  x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+  const w = x1 - x0, h = y1 - y0;
+  if (w < 20 || h < 20) return null;
+  const ctx = new Uint8Array(w * h), board = new Uint8Array(w * h);
+  let nCtx = 0;
+  const R2 = Rctx * Rctx, B2 = (BOARD.R_D_OUT + 3) * (BOARD.R_D_OUT + 3);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const px = x + x0 + 0.5, py = y + y0 + 0.5;
+      const ww = Hib[6] * px + Hib[7] * py + Hib[8];
+      if (ww <= 0 && Hib[8] > 0) continue;
+      const bx = (Hib[0] * px + Hib[1] * py + Hib[2]) / ww, by = (Hib[3] * px + Hib[4] * py + Hib[5]) / ww;
+      const r2 = bx * bx + by * by;
+      if (r2 <= R2) { ctx[y * w + x] = 1; nCtx++; if (r2 <= B2) board[y * w + x] = 1; }
+    }
+  }
+  return { x0: x0, y0: y0, w: w, h: h, ctx: ctx, board: board, nCtx: nCtx, Rctx: Rctx };
+}
+
+function motionLevel(a, b, roi, T) {
+  const w = roi.w, h = roi.h, ctx = roi.ctx;
+  let n = 0, m = 0;
+  for (let y = 0; y < h; y += 3) {
+    for (let x = 0; x < w; x += 3) {
+      const i = y * w + x;
+      if (!ctx[i]) continue;
+      n++;
+      const p = i * 4;
+      const d = Math.max(Math.abs(a[p] - b[p]), Math.abs(a[p + 1] - b[p + 1]), Math.abs(a[p + 2] - b[p + 2]));
+      if (d > T) m++;
+    }
+  }
+  return n ? m / n : 0;
+}
+function medianOffset(cur, ref, roi) {
+  const w = roi.w, h = roi.h, ctx = roi.ctx, hist = new Uint32Array(511);
+  let n = 0;
+  for (let y = 0; y < h; y += 3) {
+    for (let x = 0; x < w; x += 3) {
+      const i = y * w + x; if (!ctx[i]) continue;
+      const p = i * 4;
+      const d = ((cur[p] + cur[p + 1] + cur[p + 2]) - (ref[p] + ref[p + 1] + ref[p + 2])) / 3;
+      hist[Math.round(d) + 255]++; n++;
+    }
+  }
+  let acc = 0; const half = n / 2;
+  for (let k = 0; k < 511; k++) { acc += hist[k]; if (acc >= half) return k - 255; }
+  return 0;
+}
+function despeckle(m, w, h, minN) {
+  const o = new Uint8Array(m.length);
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x; if (!m[i]) continue;
+      const c = m[i - 1] + m[i + 1] + m[i - w] + m[i + w] + m[i - w - 1] + m[i - w + 1] + m[i + w - 1] + m[i + w + 1];
+      if (c >= minN) o[i] = 1;
+    }
+  }
+  return o;
+}
+function dilate(m, w, h, r) {
+  const t = new Uint8Array(m.length), o = new Uint8Array(m.length);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      if (!m[row + x]) continue;
+      const a = Math.max(0, x - r), b = Math.min(w - 1, x + r);
+      for (let k = a; k <= b; k++) t[row + k] = 1;
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    for (let y = 0; y < h; y++) {
+      if (!t[y * w + x]) continue;
+      const a = Math.max(0, y - r), b = Math.min(h - 1, y + r);
+      for (let k = a; k <= b; k++) o[k * w + x] = 1;
+    }
+  }
+  return o;
+}
+function components(mask, w, h, dilR, minArea) {
+  const D = dilR > 0 ? dilate(mask, w, h, dilR) : mask;
+  const lab = new Uint8Array(mask.length);
+  const stack = new Int32Array(mask.length);
+  const comps = [];
+  for (let s = 0; s < mask.length; s++) {
+    if (!D[s] || lab[s]) continue;
+    let sp = 0; stack[sp++] = s; lab[s] = 1;
+    const pix = []; let x0 = w, y0 = h, x1 = 0, y1 = 0, sx = 0, sy = 0;
+    while (sp) {
+      const i = stack[--sp]; const x = i % w, y = (i / w) | 0;
+      if (mask[i]) { pix.push(i); sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x > 0 && D[i - 1] && !lab[i - 1]) { lab[i - 1] = 1; stack[sp++] = i - 1; }
+      if (x < w - 1 && D[i + 1] && !lab[i + 1]) { lab[i + 1] = 1; stack[sp++] = i + 1; }
+      if (y > 0 && D[i - w] && !lab[i - w]) { lab[i - w] = 1; stack[sp++] = i - w; }
+      if (y < h - 1 && D[i + w] && !lab[i + w]) { lab[i + w] = 1; stack[sp++] = i + w; }
+    }
+    if (pix.length >= minArea) comps.push({ area: pix.length, x0: x0, y0: y0, x1: x1, y1: y1, cx: sx / pix.length, cy: sy / pix.length, pix: Int32Array.from(pix) });
+  }
+  return comps;
+}
+function median(arr) {
+  if (!arr.length) return 0;
+  const a = Array.prototype.slice.call(arr).sort((p, q) => p - q);
+  return a[a.length >> 1];
+}
+function pca(xs, ys, idx) {
+  let n = idx.length, sx = 0, sy = 0;
+  for (let k = 0; k < n; k++) { sx += xs[idx[k]]; sy += ys[idx[k]]; }
+  const cx = sx / n, cy = sy / n;
+  let a = 0, b = 0, d = 0;
+  for (let k = 0; k < n; k++) { const dx = xs[idx[k]] - cx, dy = ys[idx[k]] - cy; a += dx * dx; b += dx * dy; d += dy * dy; }
+  a /= n; b /= n; d /= n;
+  const tr = (a + d) / 2, df = (a - d) / 2, rt = Math.sqrt(df * df + b * b);
+  const l1 = tr + rt, l2 = Math.max(tr - rt, 1e-6);
+  const ang = 0.5 * Math.atan2(2 * b, a - d);
+  return { cx: cx, cy: cy, ux: Math.cos(ang), uy: Math.sin(ang), l1: l1, l2: l2 };
+}
+
+/* Dart-Geometrie: Spitze, Flight, Farbe. Koordinaten in ROI-Pixeln. */
+function dartGeometry(comp, cur, roi, P, vn) {
+  const w = roi.w, pix = comp.pix, n = pix.length;
+  const xs = new Float32Array(n), ys = new Float32Array(n);
+  for (let k = 0; k < n; k++) { const i = pix[k]; xs[k] = i % w; ys[k] = (i / w) | 0; }
+  const all = new Int32Array(n); for (let k = 0; k < n; k++) all[k] = k;
+  const A = pca(xs, ys, all);
+  const elong = Math.sqrt(A.l1 / A.l2);
+  const t = new Float32Array(n); let tmin = 1e9, tmax = -1e9;
+  for (let k = 0; k < n; k++) { t[k] = (xs[k] - A.cx) * A.ux + (ys[k] - A.cy) * A.uy; if (t[k] < tmin) tmin = t[k]; if (t[k] > tmax) tmax = t[k]; }
+  const L = Math.max(tmax - tmin, 1);
+  // Sättigung je Pixel
+  const sat = new Float32Array(n), val = new Float32Array(n);
+  const S = [];
+  for (let k = 0; k < n; k++) {
+    const p = pix[k] * 4, r = cur[p], g = cur[p + 1], b = cur[p + 2];
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    sat[k] = mx ? (mx - mn) / mx : 0; val[k] = mx / 255;
+    if (sat[k] >= P.satMin && val[k] >= 0.2) S.push(k);
+  }
+  let flightSide = 0, method = 'unklar', fx = null, fy = null, strength = 0;
+  if (S.length >= P.minFlightPx) {
+    let sx = 0, sy = 0; for (const k of S) { sx += xs[k]; sy += ys[k]; }
+    fx = sx / S.length; fy = sy / S.length;
+    const tF = (fx - A.cx) * A.ux + (fy - A.cy) * A.uy;
+    strength = Math.abs(tF) / L;
+    if (strength >= 0.10) { flightSide = tF > 0 ? 1 : -1; method = 'Farbe'; }
+  }
+  if (!flightSide) {
+    // Keine Flight-Farbe erkennbar (weiß/schwarz/unscharf): gewichtete Abstimmung mehrerer schwacher Hinweise
+    let vote = 0, used = [];
+    if (L >= 8) {
+      const bins = Math.max(4, Math.floor(L / 2)), cnt = new Float32Array(bins);
+      for (let k = 0; k < n; k++) cnt[Math.min(bins - 1, Math.floor((t[k] - tmin) / L * bins))]++;
+      const th = Math.max(1, Math.floor(bins * 0.3));
+      let m0 = 0, m1 = 0; for (let q = 0; q < th; q++) { m0 += cnt[q]; m1 += cnt[bins - 1 - q]; }
+      const wv = (m1 - m0) / Math.max(1, m1 + m0);
+      vote += 1.0 * Math.max(-1, Math.min(1, wv * 2.5)); used.push('Breite');
+    }
+    const eMin = [A.cx + tmin * A.ux, A.cy + tmin * A.uy], eMax = [A.cx + tmax * A.ux, A.cy + tmax * A.uy];
+    if (vn) {
+      const dMin = Math.hypot(eMin[0] - vn[0], eMin[1] - vn[1]), dMax = Math.hypot(eMax[0] - vn[0], eMax[1] - vn[1]);
+      vote += 1.0 * Math.max(-1, Math.min(1, (dMax - dMin) / L)); used.push('Fluchtpunkt');
+    }
+    vote += 0.8 * Math.max(-1, Math.min(1, (eMax[1] - eMin[1]) / L)); used.push('Schwerkraft');
+    flightSide = vote >= 0 ? 1 : -1; strength = Math.abs(vote);
+    method = strength >= 0.5 ? used.join('+') : 'unklar';
+  }
+  const tipSign = -flightSide;
+  // Achse nur aus der Spitzenseite (ca. 60 %) verfeinern
+  const tp = new Float32Array(n); let tpMax = -1e9, tpMin = 1e9;
+  for (let k = 0; k < n; k++) { tp[k] = t[k] * tipSign; if (tp[k] > tpMax) tpMax = tp[k]; if (tp[k] < tpMin) tpMin = tp[k]; }
+  const sel = []; for (let k = 0; k < n; k++) if (tp[k] >= tpMax - 0.6 * L) sel.push(k);
+  const selA = Int32Array.from(sel.length >= 6 ? sel : Array.from(all));
+  const B = pca(xs, ys, selA);
+  let ux = B.ux, uy = B.uy;
+  if (ux * A.ux * tipSign + uy * A.uy * tipSign < 0) { ux = -ux; uy = -uy; } // Richtung zur Spitze
+  let t2max = -1e9;
+  for (let q = 0; q < selA.length; q++) { const k = selA[q]; const v = (xs[k] - B.cx) * ux + (ys[k] - B.cy) * uy; if (v > t2max) t2max = v; }
+  let tx = 0, ty = 0, tn = 0;
+  for (let q = 0; q < selA.length; q++) {
+    const k = selA[q]; const v = (xs[k] - B.cx) * ux + (ys[k] - B.cy) * uy;
+    if (v >= t2max - 1.5) { tx += xs[k]; ty += ys[k]; tn++; }
+  }
+  tx /= tn; ty /= tn;
+  const off = P.tipOffset || 0;
+  const tipX = tx + ux * off, tipY = ty + uy * off;
+  // Flight-Seite: äußerstes Ende gegenüber
+  let tEnd = 1e9;
+  for (let k = 0; k < n; k++) { const v = (xs[k] - B.cx) * ux + (ys[k] - B.cy) * uy; if (v < tEnd) tEnd = v; }
+  const endX = B.cx + ux * tEnd, endY = B.cy + uy * tEnd;
+  // Farbe
+  let setIdx = [];
+  if (S.length >= P.minFlightPx) setIdx = S;
+  else { const lim = tpMin + 0.35 * L; for (let k = 0; k < n; k++) if (tp[k] <= lim) setIdx.push(k); }
+  const rr = [], gg = [], bb = [];
+  for (const k of setIdx) { const p = pix[k] * 4; rr.push(cur[p]); gg.push(cur[p + 1]); bb.push(cur[p + 2]); }
+  const R = median(rr), G = median(gg), Bc = median(bb);
+  const color = { rgb: [R, G, Bc], lab: rgb2lab(R, G, Bc), hsv: rgb2hsv(R, G, Bc), n: setIdx.length, chromatic: S.length >= P.minFlightPx };
+  const quality = 0.5 * Math.min(1, Math.max(0, (elong - 1) / 2)) + 0.5 * (method === 'Farbe' ? 1 : method === 'unklar' ? 0.2 : Math.min(0.8, 0.3 + strength * 0.3));
+  return { tipX: tipX, tipY: tipY, cx: A.cx, cy: A.cy, ux: ux, uy: uy, endX: endX, endY: endY, length: L, area: n, elong: elong, method: method, strength: strength, flight: fx === null ? null : { x: fx, y: fy }, nFlight: S.length, color: color, quality: quality };
+}
+
+/* Hauptanalyse eines stabilen Bildes gegenüber Referenzen */
+function analyze(cur, base, empty, roi, P, vn) {
+  const w = roi.w, h = roi.h, N = w * h, ctx = roi.ctx, T = P.T;
+  const offB = medianOffset(cur, base, roi);
+  const offE = empty ? medianOffset(cur, empty, roi) : 0;
+  const F = new Uint8Array(N), NE = new Uint8Array(N), MD = P.hyst ? new Uint8Array(N) : null;
+  for (let i = 0; i < N; i++) {
+    if (!ctx[i]) continue;
+    const p = i * 4;
+    const dr = cur[p] - base[p] - offB, dg = cur[p + 1] - base[p + 1] - offB, db = cur[p + 2] - base[p + 2] - offB;
+    const m = Math.max(Math.abs(dr), Math.abs(dg), Math.abs(db));
+    if (MD) MD[i] = m > 255 ? 255 : m;
+    if (m > T) {
+      let isShadow = false;
+      if (P.shadow) {
+        const br = base[p], bg = base[p + 1], bb = base[p + 2];
+        if (br > 40 && bg > 40 && bb > 40) {
+          const a = (cur[p] - offB) / br, b = (cur[p + 1] - offB) / bg, c = (cur[p + 2] - offB) / bb;
+          const mx = Math.max(a, b, c), mn = Math.min(a, b, c);
+          if (mn > 0.62 && mx < 0.97 && mx - mn < 0.12) isShadow = true;
+        }
+      }
+      if (!isShadow) F[i] = 1;
+    }
+    if (empty) {
+      const er = cur[p] - empty[p] - offE, eg = cur[p + 1] - empty[p + 1] - offE, eb = cur[p + 2] - empty[p + 2] - offE;
+      if (Math.max(Math.abs(er), Math.abs(eg), Math.abs(eb)) > T) NE[i] = 1;
+    }
+  }
+  if (MD) {
+    // Hysterese: schwächere Pixel (dünne Dartspitze, Kanten) zählen mit, wenn sie an sichere Pixel grenzen
+    const low = T * P.hyst, nIt = P.hystIt || 3;
+    for (let it = 0; it < nIt; it++) {
+      const add = [];
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x; if (F[i] || !ctx[i] || MD[i] <= low) continue;
+        if (F[i - 1] || F[i + 1] || F[i - w] || F[i + w] || F[i - w - 1] || F[i - w + 1] || F[i + w - 1] || F[i + w + 1]) add.push(i);
+      }
+      for (let k = 0; k < add.length; k++) F[add[k]] = 1;
+      if (!add.length) break;
+    }
+  }
+  const Fd = despeckle(F, w, h, 2);
+  const compsF = components(Fd, w, h, P.dilate || 2, P.minArea);
+  const out = { comps: [], disturbed: false, bigArea: 0, boardEmpty: null, nNew: 0, nRemoved: 0, offset: offB, fg: Fd };
+  for (const c of compsF) {
+    if (c.area > P.maxArea) { out.disturbed = true; out.bigArea = Math.max(out.bigArea, c.area); out.comps.push({ kind: 'groß', area: c.area, x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1 }); continue; }
+    let nNew = 0;
+    if (empty) { for (let k = 0; k < c.pix.length; k++) if (NE[c.pix[k]]) nNew++; }
+    const frac = empty ? nNew / c.area : 1;
+    if (frac >= 0.55) {
+      const det = dartGeometry(c, cur, roi, P, vn);
+      det.kind = 'neu'; det.bbox = { x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1 }; det.newFrac = frac;
+      out.comps.push(det); out.nNew++;
+    } else {
+      out.comps.push({ kind: 'entfernt', area: c.area, x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1, cx: c.cx, cy: c.cy });
+      out.nRemoved++;
+    }
+  }
+  if (empty) {
+    const NEd = despeckle(NE, w, h, 2);
+    const compsNE = components(NEd, w, h, 2, Math.max(4, Math.floor(P.minArea * 0.6)));
+    out.neCount = compsNE.length;
+    out.boardEmpty = compsNE.length === 0;
+  }
+  return out;
+}
+
+const CORE = {
+  version: '1.0', BOARD: BOARD, SECTORS: SECTORS, CAL_ANGLES: CAL_ANGLES,
+  solve: solve, homography: homography, applyH: applyH, invH: invH, calibrate: calibrate, pxPerMm: pxPerMm, cameraFromH: cameraFromH,
+  mkDart: mkDart, dartLabel: dartLabel, scoreAt: scoreAt, sectorAt: sectorAt, boundaryMargin: boundaryMargin,
+  rgb2lab: rgb2lab, rgb2hsv: rgb2hsv, deltaE: deltaE, matchPlayer: matchPlayer,
+  outOk: outOk, newLeg: newLeg, newGame: newGame, curLeg: curLeg, evalLeg: evalLeg, normalize: normalize,
+  addDart: addDart, closeTurn: closeTurn, undoDart: undoDart, undoTurn: undoTurn, editDart: editDart, insertDart: insertDart, cloneGame: cloneGame,
+  checkout: checkout, playerStats: playerStats, compactGame: compactGame, expandGame: expandGame, gameStatsFromCompact: gameStatsFromCompact,
+  aggregateAllTime: aggregateAllTime, localDay: localDay,
+  makeROI: makeROI, motionLevel: motionLevel, analyze: analyze, dartGeometry: dartGeometry, uid: uid
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
+root.DartCore = CORE;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+/* ===== QR-Code-Erzeuger (Byte-Modus, Fehlerkorrektur L/M, Versionen 1–40), ohne Bibliothek ===== */
+const QR = (function () {
+  const RS = { L: [[1,26,19],[1,44,34],[1,70,55],[1,100,80],[1,134,108],[2,86,68],[2,98,78],[2,121,97],[2,146,116],[2,86,68,2,87,69],[4,101,81],[2,116,92,2,117,93],[4,133,107],[3,145,115,1,146,116],[5,109,87,1,110,88],[5,122,98,1,123,99],[1,135,107,5,136,108],[5,150,120,1,151,121],[3,141,113,4,142,114],[3,135,107,5,136,108],[4,144,116,4,145,117],[2,139,111,7,140,112],[4,151,121,5,152,122],[6,147,117,4,148,118],[8,132,106,4,133,107],[10,142,114,2,143,115],[8,152,122,4,153,123],[3,147,117,10,148,118],[7,146,116,7,147,117],[5,145,115,10,146,116],[13,145,115,3,146,116],[17,145,115],[17,145,115,1,146,116],[13,145,115,6,146,116],[12,151,121,7,152,122],[6,151,121,14,152,122],[17,152,122,4,153,123],[4,152,122,18,153,123],[20,147,117,4,148,118],[19,148,118,6,149,119]], M: [[1,26,16],[1,44,28],[1,70,44],[2,50,32],[2,67,43],[4,43,27],[4,49,31],[2,60,38,2,61,39],[3,58,36,2,59,37],[4,69,43,1,70,44],[1,80,50,4,81,51],[6,58,36,2,59,37],[8,59,37,1,60,38],[4,64,40,5,65,41],[5,65,41,5,66,42],[7,73,45,3,74,46],[10,74,46,1,75,47],[9,69,43,4,70,44],[3,70,44,11,71,45],[3,67,41,13,68,42],[17,68,42],[17,74,46],[4,75,47,14,76,48],[6,73,45,14,74,46],[8,75,47,13,76,48],[19,74,46,4,75,47],[22,73,45,3,74,46],[3,73,45,23,74,46],[21,73,45,7,74,46],[19,75,47,10,76,48],[2,74,46,29,75,47],[10,74,46,23,75,47],[14,74,46,21,75,47],[14,74,46,23,75,47],[12,75,47,26,76,48],[6,75,47,34,76,48],[29,74,46,14,75,47],[13,74,46,32,75,47],[40,75,47,7,76,48],[18,75,47,31,76,48]] };
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  (function () { let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  const genCache = {};
+  function rsGen(n) {
+    if (genCache[n]) return genCache[n];
+    let g = [1];
+    for (let i = 0; i < n; i++) { const ng = new Array(g.length + 1).fill(0); for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= mul(g[j], EXP[i]); } g = ng; }
+    return genCache[n] = g;
+  }
+  function rsEcc(data, n) {
+    const g = rsGen(n), res = new Array(n).fill(0);
+    for (const b of data) { const f = b ^ res[0]; res.shift(); res.push(0); if (f) for (let i = 0; i < n; i++) res[i] ^= mul(g[i + 1], f); }
+    return res;
+  }
+  function blocksOf(ver, ecc) {
+    const t = RS[ecc][ver - 1], out = [];
+    for (let i = 0; i < t.length; i += 3) for (let k = 0; k < t[i]; k++) out.push({ total: t[i + 1], data: t[i + 2] });
+    return out;
+  }
+  function dataCap(ver, ecc) { return blocksOf(ver, ecc).reduce((a, b) => a + b.data, 0); }
+  function utf8(s) { return Array.from(new TextEncoder().encode(s)); }
+  function codewords(bytes, ver, ecc) {
+    const cap = dataCap(ver, ecc), bits = [];
+    const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    const maxBits = cap * 8;
+    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const out = []; for (let i = 0; i < bits.length; i += 8) { let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; out.push(v); }
+    for (let p = 0xEC; out.length < cap; p ^= 0xEC ^ 0x11) out.push(p);
+    const blocks = blocksOf(ver, ecc); let pos = 0; const D = [], E = [];
+    for (const bl of blocks) { const d = out.slice(pos, pos + bl.data); pos += bl.data; D.push(d); E.push(rsEcc(d, bl.total - bl.data)); }
+    const res = [], maxD = Math.max(...D.map(d => d.length)), maxE = Math.max(...E.map(e => e.length));
+    for (let i = 0; i < maxD; i++) D.forEach(d => { if (i < d.length) res.push(d[i]); });
+    for (let i = 0; i < maxE; i++) E.forEach(e => { if (i < e.length) res.push(e[i]); });
+    return res;
+  }
+  function alignPos(ver) {
+    if (ver === 1) return [];
+    const n = Math.floor(ver / 7) + 2, size = 17 + 4 * ver, step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+    const r = [6]; for (let p = size - 7; r.length < n; p -= step) r.splice(1, 0, p); return r;
+  }
+  const bit = (v, i) => ((v >>> i) & 1) === 1;
+  function build(cw, ver, ecc, mask) {
+    const size = 17 + 4 * ver, M = [], F = [];
+    for (let i = 0; i < size; i++) { M.push(new Uint8Array(size)); F.push(new Uint8Array(size)); }
+    const setFn = (x, y, d) => { M[y][x] = d ? 1 : 0; F[y][x] = 1; };
+    for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) setFn(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const ap = alignPos(ver);
+    for (let i = 0; i < ap.length; i++) for (let j = 0; j < ap.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === ap.length - 1) || (i === ap.length - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFn(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const fmt = (m) => {
+      const data = ((ecc === 'L' ? 1 : 0) << 3) | m; let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const bits = ((data << 10) | rem) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) setFn(8, i, bit(bits, i));
+      setFn(8, 7, bit(bits, 6)); setFn(8, 8, bit(bits, 7)); setFn(7, 8, bit(bits, 8));
+      for (let i = 9; i < 15; i++) setFn(14 - i, 8, bit(bits, i));
+      for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(bits, i));
+      for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(bits, i));
+      setFn(8, size - 8, true);
+    };
+    fmt(0);
+    if (ver >= 7) {
+      let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const bits = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) { const c = bit(bits, i), a = size - 11 + i % 3, b = Math.floor(i / 3); setFn(a, b, c); setFn(b, a, c); }
+    }
+    let k = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!F[y][x] && k < cw.length * 8) { M[y][x] = bit(cw[k >>> 3], 7 - (k & 7)) ? 1 : 0; k++; }
+      }
+    }
+    const maskFn = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && maskFn[m](x, y)) M[y][x] ^= 1; };
+    const penalty = () => {
+      let p = 0;
+      for (let pass = 0; pass < 2; pass++) for (let a = 0; a < size; a++) {
+        let run = 1, prev = -1; const line = [];
+        for (let b = 0; b < size; b++) { const v = pass ? M[b][a] : M[a][b]; line.push(v); if (v === prev) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else { run = 1; prev = v; } }
+        for (let b = 0; b + 10 < size; b++) { const s = line.slice(b, b + 11).join(''); if (s === '10111010000' || s === '00001011101') p += 40; }
+      }
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const v = M[y][x]; if (v === M[y][x + 1] && v === M[y + 1][x] && v === M[y + 1][x + 1]) p += 3; }
+      let dark = 0; for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) dark += M[y][x];
+      p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      return p;
+    };
+    let best = mask;
+    if (best == null) {
+      let bp = Infinity;
+      for (let m = 0; m < 8; m++) { applyMask(m); fmt(m); const p = penalty(); if (p < bp) { bp = p; best = m; } applyMask(m); }
+    }
+    applyMask(best); fmt(best);
+    return { size, mask: best, get: (x, y) => M[y][x] === 1, rows: M };
+  }
+  function make(text, opt) {
+    opt = opt || {}; const bytes = utf8(text);
+    const levels = opt.ecc ? [opt.ecc] : ['M', 'L'];
+    for (const ecc of levels) {
+      for (let ver = opt.version || 1; ver <= 40; ver++) {
+        const need = 4 + (ver < 10 ? 8 : 16) + bytes.length * 8;
+        if (need <= dataCap(ver, ecc) * 8) {
+          if (!opt.ecc && ecc === 'M' && ver > 20) break;
+          const q = build(codewords(bytes, ver, ecc), ver, ecc, opt.mask); q.version = ver; q.ecc = ecc; return q;
+        }
+      }
+    }
+    throw new Error('Text zu lang für einen QR-Code');
+  }
+  function draw(canvas, text, px) {
+    const q = make(text), quiet = 4, n = q.size + quiet * 2, s = Math.max(2, Math.floor((px || 480) / n));
+    canvas.width = canvas.height = n * s;
+    const c = canvas.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, canvas.width, canvas.height); c.fillStyle = '#000';
+    for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.get(x, y)) c.fillRect((x + quiet) * s, (y + quiet) * s, s, s);
+    return q;
+  }
+  return { make, draw, dataCap };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = QR;
+
+/* ===== SDP-Packer: verlustfreie, kompakte Darstellung von Chrome-SDPs für QR-Codes =====
+   Bekannte Standardzeilen werden zu 1 Byte, wechselnde Felder (Benutzername, Passwort, Fingerabdruck,
+   Adresse, Port) binär kodiert. Unbekannte Zeilen bleiben als Text erhalten – der Code wird dann nur länger. */
+const SDPPACK = (function () {
+  const EXT = ['urn:ietf:params:rtp-hdrext:toffset', 'http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time', 'urn:3gpp:video-orientation', 'http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01', 'http://www.webrtc.org/experiments/rtp-hdrext/playout-delay', 'http://www.webrtc.org/experiments/rtp-hdrext/video-content-type', 'http://www.webrtc.org/experiments/rtp-hdrext/video-timing', 'http://www.webrtc.org/experiments/rtp-hdrext/color-space', 'urn:ietf:params:rtp-hdrext:sdes:mid', 'urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id', 'urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id'];
+  const KNOWN = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0 1', 'a=extmap-allow-mixed', 'a=msid-semantic: WMS', 'c=IN IP4 0.0.0.0', 'a=rtcp:9 IN IP4 0.0.0.0', 'a=ice-options:trickle', 'a=setup:actpass', 'a=setup:active', 'a=setup:passive', 'a=mid:0', 'a=mid:1']
+    .concat(EXT.map((u, i) => 'a=extmap:' + (i + 1) + ' ' + u))
+    .concat(['a=recvonly', 'a=sendonly', 'a=rtcp-mux', 'a=rtcp-rsize', 'a=rtcp-xr:rcvr-rtt=all', 'a=rtpmap:96 VP8/90000', 'a=rtcp-fb:96 goog-remb', 'a=rtcp-fb:96 transport-cc', 'a=rtcp-fb:96 ccm fir', 'a=rtcp-fb:96 nack', 'a=rtcp-fb:96 nack pli', 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'a=sctp-port:5000', 'a=max-message-size:262144', 'a=end-of-candidates', 'a=group:BUNDLE 0', 'a=mid:2']);
+  const IDX = new Map(KNOWN.map((l, i) => [l, i + 1]));
+  const T = { MVID: 0x80, CIP: 0x81, UFRAG: 0x82, PWD: 0x83, FP: 0x84, CAND: 0x85, MSID: 0x86, SSRC_CN: 0x87, SSRC_MS: 0x88, RAW: 0xFF };
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  function wVar(o, n) { while (n >= 128) { o.push((n % 128) | 128); n = Math.floor(n / 128); } o.push(n); }
+  function wStr(o, s) { const b = enc.encode(s); wVar(o, b.length); b.forEach(x => o.push(x)); }
+  function rVar(b, p) { let n = 0, m = 1, x; do { x = b[p.i++]; n += (x & 127) * m; m *= 128; } while (x & 128); return n; }
+  function rStr(b, p) { const l = rVar(b, p); const s = dec.decode(b.subarray(p.i, p.i + l)); p.i += l; return s; }
+  const ip4 = s => { const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s); return m && m.slice(1).every(x => +x < 256) ? m.slice(1).map(Number) : null; };
+  function pack(sdp) {
+    const out = [];
+    for (const l of sdp.split(/\r\n|\n/)) {
+      if (!l) continue; let m;
+      if (/^o=- \d+ \d+ IN IP4 127\.0\.0\.1$/.test(l)) out.push(IDX.get('o=- 1 2 IN IP4 127.0.0.1'));
+      else if (IDX.has(l)) out.push(IDX.get(l));
+      else if ((m = /^m=video (\d+) UDP\/TLS\/RTP\/SAVPF 96$/.exec(l))) { out.push(T.MVID); wVar(out, +m[1]); }
+      else if ((m = /^c=IN IP4 (.+)$/.exec(l)) && ip4(m[1])) { out.push(T.CIP); ip4(m[1]).forEach(x => out.push(x)); }
+      else if ((m = /^a=ice-ufrag:(.+)$/.exec(l))) { out.push(T.UFRAG); wStr(out, m[1]); }
+      else if ((m = /^a=ice-pwd:(.+)$/.exec(l))) { out.push(T.PWD); wStr(out, m[1]); }
+      else if ((m = /^a=fingerprint:sha-256 ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})$/.exec(l))) { out.push(T.FP); m[1].split(':').forEach(h => out.push(parseInt(h, 16))); }
+      else if ((m = /^a=candidate:(\d+) 1 udp (\d+) (\d+\.\d+\.\d+\.\d+) (\d+) typ host generation 0 network-id (\d+)$/.exec(l)) && ip4(m[3])) { out.push(T.CAND); wVar(out, +m[1]); wVar(out, +m[2]); ip4(m[3]).forEach(x => out.push(x)); wVar(out, +m[4]); wVar(out, +m[5]); }
+      else if ((m = /^a=msid:(.+)$/.exec(l))) { out.push(T.MSID); wStr(out, m[1]); }
+      else if ((m = /^a=ssrc:(\d+) cname:(.+)$/.exec(l))) { out.push(T.SSRC_CN); wVar(out, +m[1]); wStr(out, m[2]); }
+      else if ((m = /^a=ssrc:(\d+) msid:(.+)$/.exec(l))) { out.push(T.SSRC_MS); wVar(out, +m[1]); wStr(out, m[2]); }
+      else { out.push(T.RAW); wStr(out, l); }
+    }
+    return Uint8Array.from(out);
+  }
+  function unpack(b) {
+    const p = { i: 0 }, lines = [], hex = x => (x < 16 ? '0' : '') + x.toString(16).toUpperCase();
+    while (p.i < b.length) {
+      const t = b[p.i++];
+      if (t >= 1 && t <= KNOWN.length) lines.push(KNOWN[t - 1]);
+      else if (t === T.MVID) lines.push('m=video ' + rVar(b, p) + ' UDP/TLS/RTP/SAVPF 96');
+      else if (t === T.CIP) { lines.push('c=IN IP4 ' + Array.from(b.subarray(p.i, p.i + 4)).join('.')); p.i += 4; }
+      else if (t === T.UFRAG) lines.push('a=ice-ufrag:' + rStr(b, p));
+      else if (t === T.PWD) lines.push('a=ice-pwd:' + rStr(b, p));
+      else if (t === T.FP) { lines.push('a=fingerprint:sha-256 ' + Array.from(b.subarray(p.i, p.i + 32)).map(hex).join(':')); p.i += 32; }
+      else if (t === T.CAND) { const f = rVar(b, p), pr = rVar(b, p), ip = Array.from(b.subarray(p.i, p.i + 4)).join('.'); p.i += 4; const port = rVar(b, p), nid = rVar(b, p); lines.push('a=candidate:' + f + ' 1 udp ' + pr + ' ' + ip + ' ' + port + ' typ host generation 0 network-id ' + nid); }
+      else if (t === T.MSID) lines.push('a=msid:' + rStr(b, p));
+      else if (t === T.SSRC_CN) { const n = rVar(b, p); lines.push('a=ssrc:' + n + ' cname:' + rStr(b, p)); }
+      else if (t === T.SSRC_MS) { const n = rVar(b, p); lines.push('a=ssrc:' + n + ' msid:' + rStr(b, p)); }
+      else if (t === T.RAW) lines.push(rStr(b, p));
+      else throw new Error('Unbekanntes Datenformat');
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+  return { pack, unpack, KNOWN };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = SDPPACK;
+
+/* ===== Teil 1: Basis – Hilfsfunktionen, Speicher, Zustand, Protokoll, Dialoge, Export ===== */
+const C = window.DartCore;
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+const fmt0 = v => String(Math.round(v));
+const pad2 = n => String(n).padStart(2, '0');
+const timeStr = ts => { const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); };
+const dateStr = ts => { const d = new Date(ts); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear(); };
+const rgbCss = c => c ? 'rgb(' + c.rgb.map(Math.round).join(',') + ')' : 'transparent';
+
+/* ---------- sicherer Speicher (localStorage kann fehlen oder werfen) ---------- */
+const mem = {};
+let storageOK = true;
+try { localStorage.setItem('dartcam.test', '1'); localStorage.removeItem('dartcam.test'); } catch (e) { storageOK = false; }
+const store = {
+  get(k, d) { try { const v = storageOK ? localStorage.getItem(k) : mem[k]; return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { const s = JSON.stringify(v); if (storageOK) localStorage.setItem(k, s); else mem[k] = s; return true; } catch (e) { mem[k] = JSON.stringify(v); return false; } }
+};
+const KEY = { settings: 'dartcam.settings.v1', setup: 'dartcam.setup.v1', cal: 'dartcam.cal.v1', hist: 'dartcam.history.v1', proto: 'dartcam.protocol.v1', run: 'dartcam.running.v1', prof: 'dartcam.profiles.v1' };
+
+/* ---------- Einstellungen ---------- */
+const DEF = {
+  T: 32,            // Differenzschwelle (0..255)
+  motionPx: 30, motionFrac: 0.0006, // Bewegungserkennung
+  stableMs: 450,    // Ruhezeit bis zur Auswertung
+  confirmMs: 300,   // Bestätigungszeit (gleiches Ergebnis noch einmal sehen)
+  minAreaK: 1, maxAreaK: 1, rctx: 300, tipOffset: 0, tipTol: 3, hyst: 0.5,
+  procW: 960, shadow: true, sound: true, checkout: true, autoAssign: false,
+  mirror: false, rot: 0, satMin: 0.32, showMask: false, diag: false
+};
+const SET = Object.assign({}, DEF, store.get(KEY.settings, {}));
+const saveSettings = () => store.set(KEY.settings, SET);
+
+/* ---------- Zustand ---------- */
+const S = {
+  tab: 'spiel', phase: 'setup',
+  players: [],         // Spielreihenfolge dieses Spiels: [{ name, pid }]
+  cfg: { start: 501, out: 'double', in: 'straight' },
+  game: null, banner: null, lastEvent: null,
+  history: store.get(KEY.hist, []),
+  proto: store.get(KEY.proto, []),
+  dets: [],            // letzte Erkennungen (Diagnose)
+  calMode: false, calPts: [], calOK: false,
+  src: { kind: 'none', active: false },
+  refOK: false
+};
+(function loadSetup() {
+  const s = store.get(KEY.setup, null);
+  if (s && s.players && s.players.length) {
+    S.players = s.players.filter(n => n && String(n).trim()).map(n => ({ name: String(n).trim() }));
+    if (s.cfg) S.cfg = Object.assign(S.cfg, s.cfg);
+  }
+})();
+const saveSetup = () => store.set(KEY.setup, { players: S.players.map(p => p.name), cfg: S.cfg });
+
+/* ---------- Spielerprofile (Name + Historie über den Namen) ---------- */
+const PCOL = ['#4f8cff', '#ffd23f', '#ff8a3d', '#b56cff', '#2ad4d4', '#ff5fa2'];   // Anzeige-Farben nach Reihenfolge (keine Erkennung)
+const nkey = n => String(n || '').trim().toLowerCase();
+S.profiles = store.get(KEY.prof, null);
+if (!Array.isArray(S.profiles)) {
+  // Erststart: Profile aus bisherigen Spielen und der letzten Spielerliste übernehmen
+  S.profiles = []; const seen = new Set();
+  const add = (n, t) => { const k = nkey(n); if (!k || seen.has(k)) return; seen.add(k); S.profiles.push({ id: 'p' + Math.random().toString(36).slice(2, 9), name: String(n).trim(), created: t || Date.now(), lastUsed: t || 0, hidden: false }); };
+  S.history.forEach(c => (c.players || []).forEach(n => add(n, c.endedAt)));
+  S.players.forEach(p => add(p.name));
+  store.set(KEY.prof, S.profiles);
+}
+const saveProfiles = () => store.set(KEY.prof, S.profiles);
+function profileByName(n) { const k = nkey(n); return S.profiles.find(p => nkey(p.name) === k) || null; }
+function ensureProfile(n) {
+  let p = profileByName(n);
+  if (!p) { p = { id: 'p' + Math.random().toString(36).slice(2, 9), name: String(n).trim(), created: Date.now(), lastUsed: 0, hidden: false }; S.profiles.push(p); saveProfiles(); }
+  else if (p.hidden) { p.hidden = false; saveProfiles(); }
+  return p;
+}
+S.players.forEach(p => { const pr = profileByName(p.name); if (pr) p.pid = pr.id; });
+
+/* ---------- Protokoll ---------- */
+let protoSaveT = null;
+function log(level, cat, msg, data, thumb) {
+  const e = { t: Date.now(), level: level, cat: cat, msg: msg, data: data || null };
+  if (thumb) e.thumb = thumb;
+  S.proto.push(e);
+  if (S.proto.length > 800) S.proto.splice(0, S.proto.length - 800);
+  clearTimeout(protoSaveT);
+  protoSaveT = setTimeout(() => store.set(KEY.proto, S.proto.map(x => ({ t: x.t, level: x.level, cat: x.cat, msg: x.msg, data: x.data }))), 800);
+  if (S.tab === 'diagnose' && typeof renderDiagLog === 'function') renderDiagLog();
+  return e;
+}
+
+/* ---------- Meldungen und Töne ---------- */
+function toast(msg, kind, ms) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || 'info');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, ms || 3500);
+  while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
+}
+let actx = null;
+function beep(freqs, dur) {
+  if (!SET.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let t0 = actx.currentTime;
+    (freqs || [660]).forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f; g.gain.value = 0.0001;
+      o.connect(g); g.connect(actx.destination);
+      const s = t0 + i * (dur || 0.09);
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.15, s + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, s + (dur || 0.09));
+      o.start(s); o.stop(s + (dur || 0.09) + 0.02);
+    });
+  } catch (e) { }
+}
+const SND = { dart: () => beep([740], 0.07), bust: () => beep([220, 165], 0.18), leg: () => beep([523, 659, 784, 1046], 0.12), warn: () => beep([330, 330], 0.1), ok: () => beep([880], 0.06) };
+
+/* ---------- Dialoge ---------- */
+function modal(html, onMount) {
+  const m = $('#modal');
+  m.innerHTML = '<div class="dlg" role="dialog" aria-modal="true">' + html + '</div>';
+  m.classList.add('open');
+  if (onMount) onMount(m);
+  return m;
+}
+function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('open')) closeModal(); });
+
+/* ---------- Export / Download ---------- */
+async function saveFile(name, text, mime) {
+  // 1) Claude-Capability (veröffentlichte Seite), 2) normaler Download (lokale Datei), 3) Dialog mit Kopierfunktion
+  try {
+    if (window.claude && window.claude.use) {
+      const dl = await window.claude.use('downloads');
+      if (dl) { await dl.save({ filename: name, data: text }); toast('Datei gespeichert: ' + name, 'ok'); return true; }
+    }
+  } catch (e) { if (e && e.code === 'declined') return false; }
+  try {
+    const blob = new Blob([text], { type: mime || 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if (window.top === window.self) { toast('Download gestartet: ' + name, 'ok'); return true; }
+  } catch (e) { }
+  showExport(name, text);
+  return false;
+}
+function showExport(name, text) {
+  modal('<h3>Export: ' + esc(name) + '</h3><p class="muted">Direkter Download ist in dieser Ansicht nicht möglich. Kopiere den Inhalt und speichere ihn in einer Datei mit dem Namen <b>' + esc(name) + '</b>.</p><textarea id="expTxt" readonly rows="12" class="mono"></textarea><div class="row end"><button class="btn" id="expCopy">In Zwischenablage kopieren</button><button class="btn ghost" data-close>Schließen</button></div>', m => {
+    $('#expTxt', m).value = text;
+    $('#expCopy', m).onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Kopiert', 'ok'); } catch (e) { $('#expTxt', m).select(); toast('Bitte mit Strg+C kopieren', 'info'); } };
+  });
+}
+const csvCell = v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const toCSV = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+
+/* ===== Teil 2: Bildquelle, Kalibrierung, Erkennungs-Controller, Overlay, Simulator ===== */
+const V = {
+  video: document.createElement('video'), canvas: null, ctx: null, W: 960, H: 540,
+  stream: null, devices: [], fps: 0, frames: 0, lastFpsT: 0, timer: null,
+  cal: null, roi: null, cam: null, ppm: 1, P: null, camErr: null, calErr: null
+};
+V.video.muted = true; V.video.playsInline = true; V.video.loop = true;
+
+/* ---------- Canvas / Quellen ---------- */
+function sizeCanvas(srcW, srcH) {
+  const rot = SET.rot % 180 !== 0;
+  const vw = rot ? srcH : srcW, vh = rot ? srcW : srcH;
+  const w = Math.min(SET.procW, vw), h = Math.round(w * vh / vw);
+  if (V.canvas.width !== w || V.canvas.height !== h) {
+    V.canvas.width = w; V.canvas.height = h; V.W = w; V.H = h;
+    loadCalForSource(); recomputeCal();
+  }
+}
+function drawSource() {
+  const ctx = V.ctx;
+  if (S.src.kind === 'sim') { sizeCanvas(SIM.W, SIM.H); SIM.draw(ctx, V.W, V.H); return true; }
+  const v = V.video;
+  if (v.readyState < 2 || !v.videoWidth) return false;
+  sizeCanvas(v.videoWidth, v.videoHeight);
+  const W = V.W, H = V.H;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(W / 2, H / 2); ctx.rotate(SET.rot * Math.PI / 180); if (SET.mirror) ctx.scale(-1, 1);
+  const r = SET.rot % 180 !== 0; const dw = r ? H : W, dh = r ? W : H;
+  ctx.drawImage(v, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+  return true;
+}
+async function listDevices() {
+  try { const d = await navigator.mediaDevices.enumerateDevices(); V.devices = d.filter(x => x.kind === 'videoinput'); } catch (e) { V.devices = []; }
+}
+function stopSource() {
+  if (S.src.kind === 'remote') linkClose();
+  if (V.stream) { V.stream.getTracks().forEach(t => t.stop()); V.stream = null; }
+  try { V.video.pause(); } catch (e) { }
+  V.video.srcObject = null;
+  if (V.video.src && V.video.src.startsWith('blob:')) { try { URL.revokeObjectURL(V.video.src); } catch (e) { } }
+  V.video.removeAttribute('src');
+  S.src = { kind: 'none', active: false };
+  VC.reset();
+}
+function camErrorText(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Kamerazugriff nicht erlaubt oder in dieser Ansicht gesperrt. In einer eingebetteten Vorschau (z. B. im Claude-Link) ist die Kamera technisch blockiert – dann die App als Datei lokal in Chrome öffnen (siehe „Anleitung“). In Chrome: Schloss-Symbol in der Adressleiste → Kamera erlauben.';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'Keine passende Kamera gefunden. Ist DroidCam (Client) verbunden und die Kamera in Chrome sichtbar?';
+  if (n === 'NotReadableError') return 'Die Kamera wird von einem anderen Programm benutzt (z. B. Vorschau im DroidCam-Client, Zoom, Teams). Dort beenden und neu versuchen.';
+  return 'Kamera konnte nicht gestartet werden: ' + (e && (e.message || e.name) || 'unbekannter Fehler');
+}
+async function startCamera(deviceId) {
+  stopSource(); V.camErr = null;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    V.camErr = camErrorText({ name: 'NotAllowedError' }); log('error', 'Kamera', V.camErr); renderAll(); return false;
+  }
+  try {
+    const c = { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false };
+    if (deviceId) c.video.deviceId = { exact: deviceId };
+    const st = await navigator.mediaDevices.getUserMedia(c);
+    V.stream = st; V.video.srcObject = st; await V.video.play();
+    const tr = st.getVideoTracks()[0], set = tr.getSettings ? tr.getSettings() : {};
+    S.src = { kind: 'camera', active: true, label: tr.label, devId: set.deviceId || deviceId || '', w: set.width, h: set.height };
+    await listDevices();
+    log('info', 'Kamera', 'Kamera gestartet: ' + tr.label + ' (' + set.width + '×' + set.height + ')');
+    VC.reset(); startLoop(); renderAll(); return true;
+  } catch (e) {
+    V.camErr = camErrorText(e); log('error', 'Kamera', V.camErr, { name: e && e.name }); renderAll(); return false;
+  }
+}
+function startVideoFile(file) {
+  stopSource(); V.camErr = null;
+  const url = URL.createObjectURL(file);
+  V.video.src = url; V.video.muted = true; V.video.loop = true;
+  V.video.play().catch(() => { });
+  S.src = { kind: 'video', active: true, label: file.name };
+  log('info', 'Kamera', 'Testvideo geladen: ' + file.name);
+  VC.reset(); startLoop(); renderAll();
+}
+function startSim() {
+  stopSource(); V.camErr = null;
+  SIM.init();
+  S.src = { kind: 'sim', active: true, label: 'Simulator' };
+  log('info', 'Kamera', 'Simulator gestartet');
+  VC.reset(); startLoop(); renderAll();
+}
+function startLoop() { if (!V.timer) V.timer = setInterval(tick, 70); }
+async function lockExposure() {
+  if (S.src.kind === 'remote') { if (!dcSend({ t: 'lock' })) toast('Keine Verbindung zum Handy', 'warn'); else toast('Anfrage ans Handy gesendet …', 'info'); return; }
+  const tr = V.stream && V.stream.getVideoTracks()[0];
+  if (!tr || !tr.getCapabilities) { toast('Nur bei einer echten Kamera möglich', 'warn'); return; }
+  const caps = tr.getCapabilities(), adv = {}, ok = [];
+  if (caps.exposureMode && caps.exposureMode.includes('manual')) { adv.exposureMode = 'manual'; ok.push('Belichtung'); }
+  if (caps.focusMode && caps.focusMode.includes('manual')) { adv.focusMode = 'manual'; ok.push('Fokus'); }
+  if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual')) { adv.whiteBalanceMode = 'manual'; ok.push('Weißabgleich'); }
+  if (!ok.length) { toast('Diese Kamera lässt keine Sperre über den Browser zu – bitte in der Handy-App (AE/AF-Sperre) einstellen', 'warn', 6000); return; }
+  try { await tr.applyConstraints({ advanced: [adv] }); toast('Gesperrt: ' + ok.join(', '), 'ok'); log('info', 'Kamera', 'Gesperrt: ' + ok.join(', ')); } catch (e) { toast('Sperre nicht möglich: ' + e.message, 'warn'); }
+}
+
+/* ---------- Kalibrierung ---------- */
+const CAL_TEXT = [
+  'Punkt 1: ÄUSSERER Rand des Doppelrings an der Grenze zwischen 20 und 1 (oben).',
+  'Punkt 2: ÄUSSERER Rand des Doppelrings an der Grenze zwischen 6 und 10 (rechts).',
+  'Punkt 3: ÄUSSERER Rand des Doppelrings an der Grenze zwischen 3 und 19 (unten).',
+  'Punkt 4: ÄUSSERER Rand des Doppelrings an der Grenze zwischen 11 und 14 (links).'
+];
+function calStore() { return store.get(KEY.cal, {}); }
+function saveCal() {
+  if (S.calPts.length !== 4 || !S.src.active) return;
+  const all = calStore(); all[S.src.kind] = { pts: S.calPts.map(p => [p[0] / V.W, p[1] / V.H]), ar: V.W / V.H };
+  store.set(KEY.cal, all);
+}
+function loadCalForSource() {
+  const c = calStore()[S.src.kind];
+  if (c && Math.abs(c.ar - V.W / V.H) < 0.02 && c.pts.length === 4) S.calPts = c.pts.map(p => [p[0] * V.W, p[1] * V.H]);
+  else if (!S.calDirty) S.calPts = [];
+}
+function recomputeCal() {
+  S.calOK = false; V.roi = null; V.calErr = null;
+  if (S.calPts.length !== 4) return;
+  const cal = C.calibrate(S.calPts);
+  if (!cal) { V.calErr = 'Die vier Punkte ergeben keine gültige Kalibrierung (liegen sie auf einer Linie?).'; return; }
+  const ppm = C.pxPerMm(cal.Hbi);
+  if (!(ppm > 0.05) || !isFinite(ppm)) { V.calErr = 'Kalibrierung unplausibel – Punkte neu setzen.'; return; }
+  V.cal = cal; V.ppm = ppm; V.cam = C.cameraFromH(cal.Hbi, V.W, V.H);
+  const roi = C.makeROI(cal.Hib, cal.Hbi, V.W, V.H, SET.rctx);
+  if (!roi) { V.calErr = 'Scheibenbereich nicht im Bild.'; return; }
+  V.roi = roi;
+  rebuildP();
+  S.calOK = true; VC.reset();
+}
+function rebuildP() {
+  if (!V.cal) return;
+  const ppm = V.ppm;
+  V.P = {
+    T: SET.T, shadow: SET.shadow, minArea: Math.max(10, Math.round(30 * ppm * ppm * SET.minAreaK)), maxArea: Math.round(4500 * ppm * ppm * SET.maxAreaK),
+    satMin: SET.satMin, minFlightPx: Math.max(6, Math.round(6 * ppm * ppm)), tipOffset: SET.tipOffset, hyst: SET.hyst, hystIt: 3, dilate: Math.max(2, Math.round(2.2 * ppm))
+  };
+}
+function refreshVisionParams() { if (S.calPts.length === 4) { const hadRef = VC.empty; recomputeCal(); } }
+function onCalChange() { S.calDirty = true; recomputeCal(); saveCal(); renderCalPanel(); }
+function toCanvas(e) { const r = V.canvas.getBoundingClientRect(); return [(e.clientX - r.left) * V.W / r.width, (e.clientY - r.top) * V.H / r.height]; }
+function bindCanvas() {
+  let drag = -1, dOff = [0, 0];
+  const cv = V.canvas, loupe = $('#loupe'), lctx = loupe.getContext('2d');
+  const clampP = p => [Math.max(0, Math.min(V.W, p[0])), Math.max(0, Math.min(V.H, p[1]))];
+  cv.addEventListener('pointerdown', e => {
+    const p = toCanvas(e);
+    if (S.calMode) {
+      const r = cv.getBoundingClientRect(), k = V.W / r.width, touch = e.pointerType === 'touch', lift = touch ? 64 * k : 0;
+      let idx = -1, best = (touch ? 34 : 18) * k;
+      S.calPts.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) { best = d; idx = i; } });
+      if (idx >= 0) { drag = idx; dOff = [S.calPts[idx][0] - p[0], S.calPts[idx][1] - p[1]]; S.calSel = idx; cv.setPointerCapture(e.pointerId); if (touch) e.preventDefault(); }
+      else if (S.calPts.length < 4) { S.calPts.push(clampP([p[0], p[1] - lift])); drag = S.calPts.length - 1; dOff = [0, -lift]; S.calSel = drag; cv.setPointerCapture(e.pointerId); onCalChange(); drawLoupe(e, touch); }
+    } else if (S.src.kind === 'sim') { SIM.clickThrow(p); }
+  });
+  function drawLoupe(e, touch) {
+    const r = cv.getBoundingClientRect(), sx = V.W / r.width;
+    const pt = drag >= 0 && S.calPts[drag] ? S.calPts[drag] : toCanvas(e);
+    lctx.imageSmoothingEnabled = false; lctx.clearRect(0, 0, 150, 150);
+    lctx.drawImage(cv, pt[0] - 18, pt[1] - 18, 36, 36, 0, 0, 150, 150);
+    lctx.strokeStyle = '#ffdd33'; lctx.lineWidth = 1; lctx.beginPath(); lctx.moveTo(75, 0); lctx.lineTo(75, 150); lctx.moveTo(0, 75); lctx.lineTo(150, 75); lctx.stroke();
+    loupe.style.display = 'block';
+    const px = pt[0] / sx, py = pt[1] / sx;
+    if (touch) { loupe.style.left = Math.max(0, Math.min(r.width - 150, px - 75)) + 'px'; loupe.style.top = (py > 230 ? py - 230 : py + 70) + 'px'; }
+    else { loupe.style.left = (px > r.width - 180 ? px - 170 : px + 20) + 'px'; loupe.style.top = (py > r.height - 180 ? py - 170 : py + 20) + 'px'; }
+  }
+  cv.addEventListener('pointermove', e => {
+    const p = toCanvas(e), touch = e.pointerType === 'touch';
+    if (S.calMode) {
+      if (drag >= 0) { S.calPts[drag] = clampP([p[0] + dOff[0], p[1] + dOff[1]]); onCalChange(); }
+      drawLoupe(e, touch);
+    } else loupe.style.display = 'none';
+  });
+  cv.addEventListener('pointerup', () => { drag = -1; if (S.calMode) loupe.style.display = 'none'; });
+  cv.addEventListener('pointerleave', () => { loupe.style.display = 'none'; });
+  cv.addEventListener('dblclick', e => { if (S.calMode) { const p = toCanvas(e), r = cv.getBoundingClientRect(), k = V.W / r.width; let idx = -1, best = 18 * k; S.calPts.forEach((q, i) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) { best = d; idx = i; } }); if (idx >= 0 && idx === S.calPts.length - 1) { S.calPts.pop(); onCalChange(); } } });
+}
+
+/* ---------- Erkennungs-Controller ---------- */
+const VC = {
+  enabled: true, base: null, empty: null, prev: null, stableSince: 0, stableFor: 0, needsEval: true, lastEval: 0, pending: null,
+  state: 'Keine Referenz', motion: 0, known: [], dartsOnBoard: 0, lastRes: null, disturbCount: 0, evalMs: 0, wantRef: false, thumbC: null,
+  reset() { this.base = this.empty = this.prev = null; this.known = []; this.dartsOnBoard = 0; this.pending = null; this.needsEval = true; this.wantRef = false; this.lastRes = null; S.refOK = false; this.state = 'Keine Referenz'; },
+  captureRef() { if (!V.roi) { toast('Erst die Scheibe kalibrieren', 'warn'); return; } this.wantRef = true; this.state = 'Referenz wird aufgenommen …'; toast('Referenz: bitte die Scheibe leer lassen und nichts bewegen', 'info'); }
+};
+function sameSig(a, b) {
+  if (a.r !== b.r || a.n.length !== b.n.length) return false;
+  const tol = Math.max(2.5, 2.5 * V.ppm);
+  return a.n.every((p, i) => Math.hypot(p[0] - b.n[i][0], p[1] - b.n[i][1]) <= tol);
+}
+function visionStep(now) {
+  const roi = V.roi;
+  const cur = V.ctx.getImageData(roi.x0, roi.y0, roi.w, roi.h).data;
+  if (!VC.prev) { VC.prev = cur; VC.stableSince = now; return; }
+  VC.motion = C.motionLevel(cur, VC.prev, roi, SET.motionPx); VC.prev = cur;
+  if (VC.motion > SET.motionFrac) { VC.stableSince = now; VC.needsEval = true; VC.pending = null; VC.state = 'Bewegung'; return; }
+  VC.stableFor = now - VC.stableSince;
+  if (VC.wantRef) {
+    if (VC.stableFor >= 700) {
+      VC.base = cur; VC.empty = cur; VC.known = []; VC.dartsOnBoard = 0; VC.wantRef = false; VC.needsEval = false; VC.pending = null; S.refOK = true;
+      VC.state = 'Bereit'; log('info', 'Kalibrierung', 'Referenzbild (leere Scheibe) aufgenommen'); toast('Referenzbild aufgenommen', 'ok'); renderCalPanel(); renderAll();
+    }
+    return;
+  }
+  if (!VC.empty) { VC.state = 'Keine Referenz'; return; }
+  if (!VC.needsEval) { VC.state = 'Bereit'; return; }
+  if (VC.stableFor < SET.stableMs) { VC.state = 'Warte auf Ruhe'; return; }
+  if (now - VC.lastEval < 180) return;
+  VC.lastEval = now;
+  evaluate(cur, now);
+}
+function evaluate(cur, now) {
+  const t0 = performance.now();
+  const vn = V.cam && V.cam.vn ? [V.cam.vn[0] - V.roi.x0, V.cam.vn[1] - V.roi.y0] : null;
+  const res = C.analyze(cur, VC.base || VC.empty, VC.empty, V.roi, V.P, vn);
+  VC.evalMs = performance.now() - t0; VC.lastRes = res;
+  if (res.disturbed) {
+    VC.state = 'Störung'; VC.disturbCount++;
+    if (VC.disturbCount === 25) { log('warn', 'Störung', 'Dauerhafte Störung im Bild (Hand, Schatten, Lichtwechsel?) – ggf. Referenz neu aufnehmen'); toast('Dauerhafte Störung im Bild – Scheibe frei? Sonst „Referenz neu aufnehmen“', 'warn', 6000); }
+    return;
+  }
+  VC.disturbCount = 0;
+  const news = res.comps.filter(c => c.kind === 'neu'), rem = res.comps.filter(c => c.kind === 'entfernt');
+  if (!news.length && !rem.length) {
+    VC.base = cur; VC.needsEval = false; VC.pending = null; VC.state = 'Bereit';
+    if (res.boardEmpty) VC.empty = cur;
+    return;
+  }
+  const sig = { n: news.map(d => [d.tipX, d.tipY]), r: rem.length };
+  if (!VC.pending || !sameSig(VC.pending.sig, sig)) { VC.pending = { sig: sig, t: now }; VC.state = 'Bestätige …'; return; }
+  if (now - VC.pending.t < SET.confirmMs) { VC.state = 'Bestätige …'; return; }
+  VC.pending = null; VC.base = cur; VC.needsEval = false; VC.state = 'Bereit';
+  if (res.boardEmpty) VC.empty = cur;
+  if (rem.length) onRemoved(rem, res.boardEmpty);
+  news.forEach(det => handleNewDart(det));
+}
+function makeThumb(ix, iy, det) {
+  try {
+    const c = VC.thumbC || (VC.thumbC = document.createElement('canvas')); c.width = 120; c.height = 120;
+    const g = c.getContext('2d'), s = 64;
+    g.imageSmoothingEnabled = true;
+    g.drawImage(V.canvas, ix - s / 2, iy - s / 2, s, s, 0, 0, 120, 120);
+    const k = 120 / s;
+    g.strokeStyle = '#ffee00'; g.lineWidth = 1.5; g.beginPath(); g.arc(60, 60, 5, 0, 7); g.moveTo(60, 48); g.lineTo(60, 72); g.moveTo(48, 60); g.lineTo(72, 60); g.stroke();
+    if (det && det.flight) { const fx = (det.flight.x + V.roi.x0 - ix) * k + 60, fy = (det.flight.y + V.roi.y0 - iy) * k + 60; g.strokeStyle = '#ff4488'; g.beginPath(); g.arc(fx, fy, 4, 0, 7); g.stroke(); }
+    return c.toDataURL('image/jpeg', 0.6);
+  } catch (e) { return null; }
+}
+function summarize(det) {
+  return {
+    tip_mm: det.board.map(v => Math.round(v * 10) / 10), r_mm: Math.round(det.r * 10) / 10,
+    farbe_rgb: det.color.rgb, farbe_lab: det.color.lab.map(v => Math.round(v * 10) / 10), farbe_hsv: [Math.round(det.color.hsv[0]), Math.round(det.color.hsv[1] * 100) / 100, Math.round(det.color.hsv[2] * 100) / 100],
+    flight_px: det.nFlight, farbig: det.color.chromatic, methode: det.method, laenge_px: Math.round(det.length), flaeche_px: det.area, streckung: Math.round(det.elong * 10) / 10, qualitaet: Math.round(det.quality * 100) / 100,
+    grenzabstand_mm: det.margin ? Math.round(det.margin.mm * 10) / 10 : null
+  };
+}
+function pushDet(det, extra) {
+  const e = Object.assign({ id: C.uid(), t: Date.now(), det: det }, extra || {});
+  S.dets.unshift(e); if (S.dets.length > 40) S.dets.pop();
+  if (S.tab === 'diagnose' && typeof renderDiagDets === 'function') renderDiagDets();
+  return e;
+}
+function handleNewDart(det) {
+  const ix = det.tipX + V.roi.x0 + 0.5, iy = det.tipY + V.roi.y0 + 0.5;
+  const b = C.applyH(V.cal.Hib, ix, iy);
+  const r = Math.hypot(b[0], b[1]);
+  det.img = [ix, iy]; det.board = b; det.r = r;
+  const thumb = makeThumb(ix, iy, det);
+  if (r > C.BOARD.R_D_OUT + 2) {
+    log('info', 'Erkennung', 'Objekt außerhalb der Wertungsfläche ignoriert (r = ' + fmt1(r) + ' mm)', summarize(det), thumb);
+    const ent = pushDet(det, { ignored: true, thumb: thumb }); return;
+  }
+  let bx = b[0], by = b[1];
+  if (r > C.BOARD.R_D_OUT) { const k = (C.BOARD.R_D_OUT - 0.2) / r; bx *= k; by *= k; }
+  const dart = C.scoreAt(bx, by);
+  const m = C.boundaryMargin(bx, by);
+  dart.x = Math.round(bx * 10) / 10; dart.y = Math.round(by * 10) / 10; dart.src = 'auto'; dart.q = Math.round(det.quality * 100) / 100; dart.margin = Math.round(m.mm * 10) / 10;
+  det.dart = dart; det.margin = m;
+  VC.dartsOnBoard++; VC.known.push({ x: ix, y: iy, label: dart.label, det: det, player: -1 });
+  const ent = pushDet(det, { thumb: thumb });
+  SND.dart();
+  log('info', 'Erkennung', 'Dart ' + dart.label + ' erkannt (r = ' + fmt1(det.r) + ' mm, Grenzabstand ' + fmt1(m.mm) + ' mm, Qualität ' + Math.round(det.quality * 100) + ' %)', summarize(det), thumb);
+  if (m.mm < SET.tipTol) log('warn', 'Erkennung', 'Grenzfall: Spitze nur ' + fmt1(m.mm) + ' mm von der Wertungsgrenze (' + m.kind + ') – bitte prüfen', null);
+  if (det.quality < 0.45) log('warn', 'Erkennung', 'Unsichere Form/Flight-Zuordnung (' + det.method + ', Streckung ' + fmt1(det.elong) + ')', null);
+  FLOW.onDart(dart, det, ent);
+}
+function onRemoved(rem, empty) {
+  VC.dartsOnBoard = Math.max(0, VC.dartsOnBoard - rem.length);
+  VC.known = VC.known.filter(k => !rem.some(r => k.x >= r.x0 + V.roi.x0 - 14 && k.x <= r.x1 + V.roi.x0 + 14 && k.y >= r.y0 + V.roi.y0 - 14 && k.y <= r.y1 + V.roi.y0 + 14));
+  if (empty) {
+    VC.dartsOnBoard = 0; VC.known = [];
+    log('info', 'Erkennung', 'Scheibe leer – Darts wurden gezogen');
+    FLOW.onCleared();
+  } else log('info', 'Erkennung', rem.length + ' Objekt(e) entfernt, Scheibe noch nicht leer');
+}
+
+/* ---------- Haupt-Takt ---------- */
+function tick() {
+  if (!S.src.active) return;
+  const now = performance.now();
+  if (!drawSource()) return;
+  V.frames++;
+  if (now - V.lastFpsT > 1000) { V.fps = V.frames * 1000 / (now - V.lastFpsT); V.frames = 0; V.lastFpsT = now; }
+  if (V.roi && VC.enabled) { try { visionStep(now); } catch (e) { console.error(e); log('error', 'System', 'Fehler in der Bildverarbeitung: ' + e.message); VC.reset(); } }
+  drawOverlay();
+  updateStatus();
+}
+
+/* ---------- Overlay ---------- */
+function projCircle(r, n) {
+  const pts = []; n = n || 90;
+  for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; pts.push(C.applyH(V.cal.Hbi, r * Math.sin(a), -r * Math.cos(a))); }
+  return pts;
+}
+function strokePoly(ctx, pts) { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); }
+function drawOverlay() {
+  const ctx = V.ctx, sc = V.W / 960;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const showGrid = S.calMode || SET.diag;
+  if (V.cal && (showGrid || S.calPts.length === 4)) {
+    ctx.lineWidth = Math.max(1, sc);
+    if (showGrid) {
+      ctx.strokeStyle = 'rgba(0,255,160,.75)';
+      [C.BOARD.R_BULL, C.BOARD.R_OBULL, C.BOARD.R_T_IN, C.BOARD.R_T_OUT, C.BOARD.R_D_IN, C.BOARD.R_D_OUT].forEach(r => strokePoly(ctx, projCircle(r, 72)));
+      ctx.strokeStyle = 'rgba(0,255,160,.5)';
+      for (let k = 0; k < 20; k++) {
+        const a = (9 + 18 * k) * Math.PI / 180, p1 = C.applyH(V.cal.Hbi, 16 * Math.sin(a), -16 * Math.cos(a)), p2 = C.applyH(V.cal.Hbi, 170 * Math.sin(a), -170 * Math.cos(a));
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = (12 * sc) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let k = 0; k < 20; k++) { const a = 18 * k * Math.PI / 180, p = C.applyH(V.cal.Hbi, 188 * Math.sin(a), -188 * Math.cos(a)); ctx.fillText(C.SECTORS[k], p[0], p[1]); }
+    } else {
+      ctx.strokeStyle = 'rgba(0,255,160,.35)'; strokePoly(ctx, projCircle(C.BOARD.R_D_OUT, 72));
+    }
+  }
+  if (S.calMode) {
+    S.calPts.forEach((p, i) => {
+      ctx.strokeStyle = '#ffdd33'; ctx.fillStyle = 'rgba(255,221,51,.25)'; ctx.lineWidth = 1.5 * sc;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 8 * sc, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p[0] - 14 * sc, p[1]); ctx.lineTo(p[0] + 14 * sc, p[1]); ctx.moveTo(p[0], p[1] - 14 * sc); ctx.lineTo(p[0], p[1] + 14 * sc); ctx.stroke();
+      ctx.fillStyle = '#ffdd33'; ctx.font = 'bold ' + (13 * sc) + 'px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(String(i + 1), p[0] + 10 * sc, p[1] - 8 * sc);
+    });
+  }
+  // Maske
+  if (SET.showMask && VC.lastRes && V.roi) {
+    const r = V.roi, fg = VC.lastRes.fg;
+    const id = ctx.getImageData(r.x0, r.y0, r.w, r.h), d = id.data;
+    for (let i = 0; i < fg.length; i++) if (fg[i]) { const p = i * 4; d[p] = 255; d[p + 1] = d[p + 1] * 0.4; d[p + 2] = d[p + 2] * 0.4; }
+    ctx.putImageData(id, r.x0, r.y0);
+  }
+  // ROI-Rand
+  if (SET.diag && V.roi) { ctx.strokeStyle = 'rgba(120,160,255,.6)'; ctx.setLineDash([6, 6]); ctx.strokeRect(V.roi.x0, V.roi.y0, V.roi.w, V.roi.h); ctx.setLineDash([]); }
+  // erkannte Darts
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  VC.known.forEach(k => {
+    const col = k.player >= 0 && S.players[k.player] ? PCOL[k.player % 6] : '#ffffff';
+    ctx.lineWidth = 2 * sc; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(k.x, k.y, 7 * sc, 0, 7); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6 * sc; ctx.beginPath(); ctx.arc(k.x, k.y, 7 * sc, 0, 7); ctx.moveTo(k.x - 11 * sc, k.y); ctx.lineTo(k.x + 11 * sc, k.y); ctx.moveTo(k.x, k.y - 11 * sc); ctx.lineTo(k.x, k.y + 11 * sc); ctx.stroke();
+    ctx.font = 'bold ' + (14 * sc) + 'px system-ui'; ctx.lineWidth = 3 * sc; ctx.strokeStyle = '#000'; ctx.strokeText(k.label, k.x + 11 * sc, k.y - 9 * sc); ctx.fillStyle = col === '#ffffff' ? '#fff' : col; ctx.fillText(k.label, k.x + 11 * sc, k.y - 9 * sc);
+    if (SET.diag && k.det) {
+      const d = k.det, ox = V.roi.x0, oy = V.roi.y0;
+      ctx.lineWidth = 1.2 * sc; ctx.strokeStyle = 'rgba(255,230,0,.9)'; ctx.beginPath(); ctx.moveTo(d.endX + ox, d.endY + oy); ctx.lineTo(d.tipX + ox, d.tipY + oy); ctx.stroke();
+      if (d.flight) { ctx.strokeStyle = '#ff4488'; ctx.beginPath(); ctx.arc(d.flight.x + ox, d.flight.y + oy, 5 * sc, 0, 7); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.strokeRect(d.bbox.x0 + ox, d.bbox.y0 + oy, d.bbox.x1 - d.bbox.x0, d.bbox.y1 - d.bbox.y0);
+      const t1 = 'RGB ' + d.color.rgb.join(',') + '  Q' + Math.round(d.quality * 100), t2 = 'r ' + fmt1(d.r) + ' mm  ±' + fmt1(d.margin ? d.margin.mm : 0);
+      ctx.font = (11 * sc) + 'px ui-monospace,monospace'; ctx.lineWidth = 3 * sc; ctx.strokeStyle = '#000';
+      ctx.strokeText(t1, k.x + 11 * sc, k.y + 12 * sc); ctx.strokeText(t2, k.x + 11 * sc, k.y + 24 * sc);
+      ctx.fillStyle = rgbCss(d.color); ctx.fillRect(k.x + 11 * sc - 14 * sc, k.y + 3 * sc, 10 * sc, 10 * sc);
+      ctx.fillStyle = '#fff'; ctx.fillText(t1, k.x + 11 * sc, k.y + 12 * sc); ctx.fillText(t2, k.x + 11 * sc, k.y + 24 * sc);
+    }
+  });
+  // Störungs-Boxen
+  if (SET.diag && VC.lastRes && V.roi) VC.lastRes.comps.forEach(c => { if (c.kind === 'groß') { ctx.strokeStyle = 'rgba(255,60,60,.9)'; ctx.strokeRect(c.x0 + V.roi.x0, c.y0 + V.roi.y0, c.x1 - c.x0, c.y1 - c.y0); } });
+  ctx.restore();
+}
+let lastPills = '';
+function updateStatus() {
+  const el = $('#pills'); if (!el) return;
+  const st = [];
+  st.push(['cam', S.src.kind === 'none' ? 'Keine Quelle' : (S.src.kind === 'sim' ? 'Simulator' : S.src.kind === 'video' ? 'Testvideo' : S.src.kind === 'remote' ? 'Handy-Kamera' : 'Kamera') + ' · ' + V.W + '×' + V.H + ' · ' + fmt0(V.fps) + ' fps', S.src.active ? 'ok' : 'off']);
+  st.push(['cal', S.calOK ? 'Kalibriert' + (V.ppm ? ' · ' + V.ppm.toFixed(2).replace('.', ',') + ' px/mm' : '') : 'Nicht kalibriert', S.calOK ? (V.ppm < 0.6 ? 'warn' : 'ok') : 'bad']);
+  st.push(['ref', S.refOK ? 'Referenz ✓' : 'Keine Referenz', S.refOK ? 'ok' : 'bad']);
+  const stCls = VC.state === 'Bereit' ? 'ok' : (VC.state === 'Störung' ? 'bad' : 'warn');
+  st.push(['vis', S.refOK || VC.wantRef ? VC.state + ' · ' + VC.dartsOnBoard + ' Dart' + (VC.dartsOnBoard === 1 ? '' : 's') + ' auf der Scheibe' : '—', S.refOK ? stCls : 'off']);
+  const html = st.map(p => '<span class="pill ' + p[2] + '">' + esc(p[1]) + '</span>').join('');
+  if (html !== lastPills) { el.innerHTML = html; lastPills = html; }
+  if (document.hidden && S.src.active && !updateStatus.warned) { updateStatus.warned = true; toast('Tab im Hintergrund – Chrome drosselt die Erkennung. Fenster sichtbar lassen!', 'warn', 6000); }
+  if (!document.hidden) updateStatus.warned = false;
+}
+
+/* ===========================================================
+   Simulator (ohne Kamera): rendert eine Scheibe mit perspektivischer Verzerrung,
+   Darts mit farbigen Flights, Rauschen, Hand und Lichtdrift.
+   =========================================================== */
+const SIM_COLORS = [
+  { n: 'Blau', rgb: [40, 100, 230] }, { n: 'Gelb', rgb: [240, 205, 30] }, { n: 'Orange', rgb: [240, 120, 20] },
+  { n: 'Lila', rgb: [170, 60, 200] }, { n: 'Türkis', rgb: [20, 190, 210] }, { n: 'Pink', rgb: [240, 70, 150] }
+];
+const SIM = {
+  W: 960, H: 540, Hbi: null, Hib: null, cache: null, noiseC: null, darts: [], noise: true, light: 1, hand: null, auto: true, sel: 0, ready: false, target: 'T20', sigma: 12,
+  init() {
+    if (this.ready) return;
+    this.Hbi = C.homography([[-200, -200], [200, -200], [200, 200], [-200, 200]], [[250, 25], [715, 15], [728, 518], [232, 520]]);
+    this.Hib = C.invH(this.Hbi);
+    const W = this.W, H = this.H, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), id = g.createImageData(W, H), d = id.data, Hib = this.Hib;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const b = C.applyH(Hib, x + 0.5, y + 0.5), r = Math.hypot(b[0], b[1]);
+      let c;
+      if (r > 235) c = [132 + (y / H) * 12, 120, 104];
+      else if (r > 170) c = [22, 22, 24];
+      else if (r <= 6.35) c = [196, 30, 40];
+      else if (r <= 15.9) c = [40, 150, 70];
+      else {
+        const idx = Math.floor((((Math.atan2(b[0], -b[1]) * 180 / Math.PI + 360) % 360) + 9) % 360 / 18), dark = idx % 2 === 0;
+        if ((r >= 99 && r <= 107) || r >= 162) c = dark ? [196, 30, 40] : [40, 150, 70]; else c = dark ? [26, 26, 28] : [232, 218, 178];
+      }
+      const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+    g.strokeStyle = 'rgba(190,190,195,.8)'; g.lineWidth = 1;
+    const circ = r => { g.beginPath(); for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, p = C.applyH(this.Hbi, r * Math.sin(a), -r * Math.cos(a)); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); };
+    [6.35, 15.9, 99, 107, 162, 170].forEach(circ);
+    for (let k = 0; k < 20; k++) { const a = (9 + 18 * k) * Math.PI / 180, p1 = C.applyH(this.Hbi, 16 * Math.sin(a), -16 * Math.cos(a)), p2 = C.applyH(this.Hbi, 170 * Math.sin(a), -170 * Math.cos(a)); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }
+    g.fillStyle = '#eee'; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = 0; k < 20; k++) { const a = 18 * k * Math.PI / 180, p = C.applyH(this.Hbi, 200 * Math.sin(a), -200 * Math.cos(a)); g.fillText(C.SECTORS[k], p[0], p[1]); }
+    this.cache = cv;
+    // Rauschtextur (überbreit, wird zufällig verschoben)
+    const nc = document.createElement('canvas'); nc.width = W + 200; nc.height = H + 200;
+    const ng = nc.getContext('2d'), nid = ng.createImageData(nc.width, nc.height), nd = nid.data;
+    for (let i = 0; i < nd.length; i += 4) { const v = Math.random() * 255; nd[i] = nd[i + 1] = nd[i + 2] = v; nd[i + 3] = 255; }
+    ng.putImageData(nid, 0, 0); this.noiseC = nc; this.ready = true;
+  },
+  calibPoints() {
+    return C.CAL_ANGLES.map(a => { const p = C.applyH(this.Hbi, 170 * Math.sin(a * Math.PI / 180), -170 * Math.cos(a * Math.PI / 180)); return [p[0] + (Math.random() - 0.5) * 1.2, p[1] + (Math.random() - 0.5) * 1.2]; });
+  },
+  throwAt(bx, by, ci) {
+    const rnd = Math.random;
+    this.darts.push({ x: bx, y: by, ci: ci, t0: performance.now(), jit: (rnd() - 0.5) * 0.5, len: 66 + rnd() * 16 });
+  },
+  clickThrow(p) {
+    const b = C.applyH(this.Hib, p[0], p[1]);
+    if (Math.hypot(b[0], b[1]) > 215) { toast('Bitte auf die Scheibe klicken', 'info'); return; }
+    this.throwAt(b[0], b[1], this.colorIdx());
+  },
+  colorIdx() { return this.auto ? (FLOW.expectedPlayerIdx() % 6) : this.sel; },
+  randomThrow() {
+    const tgt = this.target; let tx = 0, ty = 0;
+    const m = /^([SDT])?(\d+|BULL)$/.exec(tgt);
+    if (tgt === 'BULL') { tx = 0; ty = 0; }
+    else if (tgt === '25') { tx = 0; ty = 11; }
+    else if (m) {
+      const seg = +m[2], idx = C.SECTORS.indexOf(seg), a = idx * 18 * Math.PI / 180;
+      const r = m[1] === 'T' ? 103 : m[1] === 'D' ? 166 : 60; tx = r * Math.sin(a); ty = -r * Math.cos(a);
+    }
+    const g = () => { let u = 0; for (let i = 0; i < 6; i++) u += Math.random(); return (u - 3) / 0.7; };
+    let px = 0, py = 0;
+    for (let k = 0; k < 40; k++) {
+      px = tx + g() * this.sigma; py = ty + g() * this.sigma;
+      if (this.darts.every(dt => Math.hypot(dt.x - px, dt.y - py) >= 7)) break;
+    }
+    this.throwAt(px, py, this.colorIdx());
+  },
+  pull() { this.hand = { t0: performance.now(), dur: 900, pull: true, done: false }; },
+  disturb() { this.hand = { t0: performance.now(), dur: 3200, pull: false }; },
+  draw(ctx, W, H) {
+    const now = performance.now();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.cache, 0, 0, W, H);
+    const vn = [this.W / 2, this.H / 2];
+    this.darts.forEach(dt => {
+      const tp = C.applyH(this.Hbi, dt.x, dt.y);
+      let dx = tp[0] - vn[0], dy = tp[1] - vn[1]; const l = Math.hypot(dx, dy) || 1; dx = dx / l * 0.5; dy = dy / l * 0.5 + 0.85;
+      const a = Math.atan2(dy, dx) + dt.jit, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
+      let off = 0; const age = now - dt.t0; if (age < 380) { const f = 1 - age / 380; off = f * f * 150; }
+      const ox = tp[0] + (age < 380 ? 0 : 0), oy = tp[1] - off * 0.2 - off * 0.0;
+      const sx = ox + ux * 0 + (age < 380 ? -off * 0.4 : 0), sy = oy;
+      const L = dt.len, pt = s => [sx + ux * s, sy + uy * s];
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#d0d0d4'; ctx.lineWidth = 1.6; let a0 = pt(0), a1 = pt(8); ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+      ctx.strokeStyle = '#66666c'; ctx.lineWidth = 4.2; a0 = pt(8); a1 = pt(L * 0.68); ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+      const c = SIM_COLORS[dt.ci % 6].rgb, w = 10;
+      const s0 = L * 0.62, sm = L * 0.82, P = [[s0, 0], [sm, w], [L, w * 0.7], [L, -w * 0.7], [sm, -w]].map(q => [sx + ux * q[0] + px * q[1], sy + uy * q[0] + py * q[1]]);
+      ctx.fillStyle = 'rgb(' + c.join(',') + ')'; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1;
+      ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    if (this.hand) {
+      const h = this.hand, p = (now - h.t0) / h.dur;
+      if (p >= 1) this.hand = null;
+      else {
+        if (h.pull && !h.done && p > 0.5) { this.darts = []; h.done = true; }
+        const e = h.pull ? Math.sin(p * Math.PI) : Math.min(1, p * 6, (1 - p) * 6);
+        const hx = h.pull ? W * 0.80 - e * W * 0.34 : W * 0.55, hy = H * 0.5;
+        ctx.fillStyle = 'rgb(214,160,132)'; ctx.beginPath(); ctx.ellipse(hx, hy, 70 * Math.max(0.2, e), 120 * Math.max(0.2, e), 0.3, 0, 7); ctx.fill();
+        ctx.fillRect(hx + 40, hy - 40, W, 80 * Math.max(0.2, e));
+      }
+    }
+    if (this.light !== 1) { ctx.fillStyle = this.light > 1 ? 'rgba(255,255,255,' + (this.light - 1) + ')' : 'rgba(0,0,0,' + (1 - this.light) + ')'; ctx.fillRect(0, 0, W, H); }
+    if (this.noise) { ctx.globalAlpha = 0.055; ctx.drawImage(this.noiseC, -Math.floor(Math.random() * 200), -Math.floor(Math.random() * 200)); ctx.globalAlpha = 1; }
+  }
+};
+
+/* ===== Teil 3: Spielablauf – Spiel, Spielerwechsel nach dem Ziehen, Reset, Speichern ===== */
+const pname = i => (S.players[i] && S.players[i].name.trim()) || ('Spieler ' + (i + 1));
+const cfgText = c => c.start + ' · ' + ({ double: 'Double-Out', straight: 'Straight-Out', master: 'Master-Out' }[c.out]) + (c.in === 'double' ? ' · Double-In' : '');
+
+function persistRun() {
+  if (S.phase === 'play' && S.game) store.set(KEY.run, { game: S.game, players: S.players.map(p => ({ name: p.name })), cfg: S.cfg, lastRound: S.lastRound || null });
+  else store.set(KEY.run, null);
+}
+function lastKnownTo(p) { const k = VC.known[VC.known.length - 1]; if (k) k.player = p; }
+function setEntPlayer(ent, p) { if (ent) ent.player = p; lastKnownTo(p); }
+
+const FLOW = {
+  expectedPlayerIdx() {
+    const n = S.players.length;
+    if (S.phase === 'play' && S.game) {
+      const g = S.game, leg = C.curLeg(g), ev = C.evalLeg(g, leg);
+      if (ev.pendingPull) return ev.winner !== null ? (leg.start + 1) % n : (ev.open.p + 1) % n;
+      return ev.cur;
+    }
+    return 0;
+  },
+  onDart(dart, det, ent) {
+    if (S.phase === 'play' && S.game) playDart(dart, det, ent);
+    else { toast('Erkannt: ' + dart.label + (dart.score ? ' (' + dart.score + ')' : ''), 'info'); }
+  },
+  onCleared() {
+    if (S.phase === 'play' && S.game) playCleared();
+  }
+};
+
+/* ---------- Spiel ---------- */
+function startGameFromSetup() {
+  if (!S.players.length) { toast('Bitte mindestens einen Spieler auswählen', 'warn'); return; }
+  const now = Date.now();
+  S.players.forEach(p => { const pr = ensureProfile(p.name); p.pid = pr.id; p.name = pr.name; pr.lastUsed = now; });
+  saveProfiles(); saveSetup();
+  startGame(0);
+}
+function startGame(first) {
+  S.game = C.newGame(S.players, S.cfg, first);
+  S.phase = 'play'; S.banner = null; S.lastRound = null;
+  log('info', 'Spiel', 'Spiel gestartet: ' + cfgText(S.cfg) + ', Anwurf ' + pname(first) + ', Spieler: ' + S.players.map(p => p.name).join(', '));
+  persistRun(); renderAll();
+}
+function bannerSet(kind, text) { S.banner = { kind: kind, text: text, t: Date.now() }; }
+function roundText(r) {
+  if (!r.winners.length) return 'Runde ' + r.n + ': keine Punkte';
+  return 'Runde ' + r.n + ': ' + (r.winners.length > 1 ? 'Gleichstand ' : '') + r.winners.map(pname).join(' & ') + ' (' + r.best + ')';
+}
+function playDart(dart, det, ent) {
+  const g = S.game, n = S.players.length;
+  const info = C.addDart(g, dart);
+  let leg = C.curLeg(g), last = leg.turns[leg.turns.length - 1];
+  let p = last.p;
+  if (info.autoClosed) { log('warn', 'Spiel', 'Vorherige Aufnahme automatisch beendet (neuer Dart vor dem Ziehen)'); toast('Vorherige Aufnahme automatisch beendet', 'warn'); }
+  if (info.legWon !== null && info.legWon !== undefined) { bannerSet('leg', 'Leg gewonnen: ' + pname(info.legWon)); }
+  setEntPlayer(ent, p);
+  leg = C.curLeg(g); const ev = C.evalLeg(g, leg), R = ev.turns[ev.turns.length - 1];
+  if (R && R.bust) { bannerSet('bust', 'BUST – ' + pname(R.p) + ' ist überworfen, die Aufnahme zählt nicht'); toast('BUST: ' + pname(R.p), 'bad'); SND.bust(); log('info', 'Spiel', pname(R.p) + ' hat überworfen (Bust)'); }
+  else if (R && R.finish) { bannerSet('leg', 'Checkout! ' + pname(R.p) + ' gewinnt das Leg – bitte Darts ziehen'); toast('Leg gewonnen: ' + pname(R.p), 'ok', 5000); SND.leg(); log('info', 'Spiel', pname(R.p) + ' gewinnt das Leg'); }
+  else if (S.banner && S.banner.kind !== 'leg') S.banner = null;
+  persistRun(); renderAll();
+}
+function ev0(g) { return C.evalLeg(g, C.curLeg(g)); }
+function afterClose(r, reason) {
+  if (!r.ok) return;
+  if (r.legWon !== null) {
+    const st = C.playerStats(S.game, { live: true });
+    bannerSet('leg', 'Leg gewonnen: ' + pname(r.legWon) + ' · Legs: ' + S.players.map((p, i) => pname(i) + ' ' + st[i].legsWon).join(' · ') + ' · nächster Anwurf: ' + pname(C.curLeg(S.game).start));
+    SND.leg();
+    log('info', 'Spiel', 'Leg beendet – Sieger ' + pname(r.legWon));
+  } else if (S.banner && (S.banner.kind === 'bust' || S.banner.kind === 'round')) S.banner = null;
+  if (r.round) { S.lastRound = r.round; if (r.legWon === null) bannerSet('round', roundText(r.round)); log('info', 'Spiel', roundText(r.round)); }
+ 
+  persistRun(); renderAll();
+}
+function playCleared() {
+  const g = S.game, leg = C.curLeg(g), last = leg.turns[leg.turns.length - 1];
+  if (!last || last.closed || !last.darts.length) return;
+  const nDet = last.darts.length;
+  const r = C.closeTurn(g, {});
+  log('info', 'Spiel', 'Scheibe leer – Spielerwechsel. Aufnahme mit ' + nDet + ' erkannte Dart' + (nDet === 1 ? '' : 's') + (nDet < 3 && !(r.turn && (r.turn.finish || r.turn.bust)) ? ', Rest als Fehlwurf gewertet' : ''));
+  afterClose(r);
+}
+function manualNext() {
+  const g = S.game; if (!g) return;
+  const r = C.closeTurn(g, { allowEmpty: true });
+  log('info', 'Spiel', 'Aufnahme manuell beendet');
+  afterClose(r);
+}
+function manualMiss() {
+  const g = S.game; if (!g) return;
+  const info = C.addDart(g, C.mkDart(0, 0, { src: 'manual' }));
+  log('info', 'Korrektur', 'Fehlwurf manuell eingetragen');
+  persistRun(); renderAll();
+}
+function undoDartAction() { if (S.game && C.undoDart(S.game)) { S.banner = null; log('info', 'Korrektur', 'Letzter Dart rückgängig gemacht'); persistRun(); renderAll(); } else toast('Nichts zum Rückgängigmachen', 'info'); }
+function undoTurnAction() { if (S.game && C.undoTurn(S.game)) { S.banner = null; log('info', 'Korrektur', 'Letzte Aufnahme rückgängig gemacht'); persistRun(); renderAll(); } else toast('Nichts zum Rückgängigmachen', 'info'); }
+/* Dart manuell ändern / einfügen / löschen */
+function applyDartEdit(ti, di, nd, mode) {
+  const g = S.game; if (!g) return;
+  const backup = C.cloneGame(g);
+  let res;
+  if (mode === 'insert') res = C.insertDart(g, ti, nd);
+  else res = C.editDart(g, ti, di, nd);
+  const doIt = () => {
+    log('info', 'Korrektur', mode === 'insert' ? 'Dart nachgetragen: ' + (nd && nd.label) : (nd ? 'Dart korrigiert → ' + nd.label : 'Dart gelöscht'));
+    persistRun(); renderAll();
+  };
+  if (res && res.truncated) {
+    modal('<h3>Leg wird früher beendet</h3><p>Diese Korrektur lässt das Leg schon in einer früheren Aufnahme enden. Spätere Aufnahmen dieses Legs würden entfernt.</p><div class="row end"><button class="btn danger" id="trOk">Korrektur anwenden</button><button class="btn ghost" id="trNo">Abbrechen</button></div>', m => {
+      $('#trOk', m).onclick = () => { closeModal(); doIt(); };
+      $('#trNo', m).onclick = () => { Object.keys(g).forEach(k => delete g[k]); Object.assign(g, backup); closeModal(); renderAll(); };
+    });
+  } else doIt();
+}
+/* Spiel beenden / Reset */
+function endGameSave(includeCurrent) {
+  const g = S.game; if (!g) return;
+  const c = C.compactGame(g, Date.now(), includeCurrent);
+  const st = C.gameStatsFromCompact(c);
+  if (st.some(s => s.darts > 0)) {
+    S.history.push(c); store.set(KEY.hist, S.history);
+    log('info', 'Spiel', 'Spiel gespeichert (' + st.map(s => s.name + ' ' + s.legsWon + ' Legs, Ø ' + fmt1(s.avg)).join('; ') + ')');
+    toast('Spiel gespeichert – Statistik aktualisiert', 'ok');
+  } else toast('Keine abgeschlossenen Daten – nichts gespeichert', 'info');
+  S.game = null; S.phase = 'setup'; S.banner = null; S.lastRound = null;
+  persistRun(); renderAll();
+}
+function resetGame(keep) {
+  log('info', 'Spiel', 'Reset: Spiel verworfen, nichts gewertet' + (keep ? ' (Spieler und Einstellungen beibehalten)' : ' (neu festlegen)'));
+  S.game = null; S.phase = 'setup'; S.banner = null; S.lastRound = null;
+  if (!keep) { S.players = []; S.cfg = { start: 501, out: 'double', in: 'straight' }; }
+  saveSetup(); persistRun(); renderAll();
+}
+
+/* ===== Teil 4: Oberfläche ===== */
+const ACT = {};
+const TABS = [['spiel', 'Spiel'], ['statistik', 'Statistik'], ['diagnose', 'Diagnose'], ['einstellungen', 'Einstellungen'], ['anleitung', 'Anleitung']];
+
+function boardSvg() {
+  const R = 90, c = 100, pts = [9, 99, 189, 279].map((a, i) => ({ x: c + R * Math.sin(a * Math.PI / 180), y: c - R * Math.cos(a * Math.PI / 180), n: i + 1 }));
+  let s = '<svg viewBox="0 0 200 200" class="boardsvg"><circle cx="100" cy="100" r="90" fill="#1b2230" stroke="#4a5a78"/><circle cx="100" cy="100" r="85" fill="none" stroke="#c0392b" stroke-width="5" opacity=".7"/><circle cx="100" cy="100" r="55" fill="none" stroke="#2c7a4b" stroke-width="4" opacity=".6"/><circle cx="100" cy="100" r="8" fill="#c0392b"/>';
+  for (let k = 0; k < 20; k++) { const a = (9 + 18 * k) * Math.PI / 180; s += '<line x1="' + (c + 10 * Math.sin(a)) + '" y1="' + (c - 10 * Math.cos(a)) + '" x2="' + (c + R * Math.sin(a)) + '" y2="' + (c - R * Math.cos(a)) + '" stroke="#4a5a78" stroke-width=".8"/>'; }
+  const lab = [['20', 100, 14], ['6', 188, 103], ['3', 100, 194], ['11', 12, 103]];
+  lab.forEach(l => { s += '<text x="' + l[1] + '" y="' + l[2] + '" fill="#8fa0bd" font-size="11" text-anchor="middle">' + l[0] + '</text>'; });
+  pts.forEach(p => { s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="8" fill="#ffdd33"/><text x="' + p.x + '" y="' + (p.y + 4) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#111">' + p.n + '</text>'; });
+  return s + '</svg>';
+}
+
+/* ---------- Einrichtung ---------- */
+function srcCardHTML() {
+  const a = S.src.active, devs = V.devices;
+  let h = '<section class="card" id="srcCard"><h3><span class="num ' + (a ? 'done' : '') + '">1</span>Bildquelle</h3>';
+  h += '<div class="row wrap">';
+  h += '<select id="devSel" class="grow" title="Kamera wählen">' + (devs.length ? devs.map((d, i) => '<option value="' + esc(d.deviceId) + '"' + (S.src.devId === d.deviceId ? ' selected' : '') + '>' + esc(d.label || 'Kamera ' + (i + 1)) + '</option>').join('') : '<option value="">Standardkamera (Liste erscheint nach Freigabe)</option>') + '</select>';
+  h += '<button class="btn primary" data-act="camStart">Kamera starten</button></div>';
+  if (V.camErr) h += '<div class="note bad">' + esc(V.camErr) + '</div>';
+  h += '<div class="row wrap mt"><button class="btn primary" data-act="pairOpen" title="Das Handy filmt, dieses Gerät wertet aus">Handy-Kamera koppeln</button><button class="btn" data-act="simStart">Simulator (ohne Kamera)</button><label class="btn file">Testvideo laden<input type="file" id="vidFile" accept="video/*" hidden></label>' + (a ? '<button class="btn ghost" data-act="srcStop">Stoppen</button>' : '') + '</div>';
+  h += '<div class="row wrap mt small"><label>Drehung <select data-set="rot" data-type="int"><option value="0"' + (SET.rot === 0 ? ' selected' : '') + '>0°</option><option value="90"' + (SET.rot === 90 ? ' selected' : '') + '>90°</option><option value="180"' + (SET.rot === 180 ? ' selected' : '') + '>180°</option><option value="270"' + (SET.rot === 270 ? ' selected' : '') + '>270°</option></select></label><label class="chk"><input type="checkbox" data-set="mirror" data-type="bool"' + (SET.mirror ? ' checked' : '') + '> Bild spiegeln</label>' + ((S.src.kind === 'camera' || S.src.kind === 'remote') ? '<button class="btn small" data-act="lockExp" title="Belichtung, Fokus und Weißabgleich festhalten (wenn die Kamera es erlaubt)">Belichtung sperren</button>' : '') + '</div>';
+  if (S.src.kind === 'video') h += '<div class="row mt small"><button class="btn small" data-act="vidToggle">Pause / Weiter</button><button class="btn small" data-act="vidRestart">Von vorn</button><label>Tempo <select data-act-change="vidRate"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>';
+  h += '<p class="muted small mt">Handy als Kamera (z. B. fürs Tablet): „Handy-Kamera koppeln“ – kein Zusatzprogramm nötig. Das Handy öffnet dieselbe Seite über HTTPS und wählt „Dieses Gerät ist die Kamera“. <button class="btn small ghost" data-act="camRole">Dieses Gerät ist die Handy-Kamera</button></p><p class="muted small mt">DroidCam (Windows): Handy-App und Windows-Client starten, verbinden – dann erscheint „DroidCam Video“ in der Liste. Details unter „Anleitung“.</p></section>';
+  return h;
+}
+function calCardHTML() {
+  const n = S.calPts.length, ok = S.calOK;
+  let h = '<section class="card" id="calCard"><h3><span class="num ' + (ok && S.refOK ? 'done' : '') + '">2</span>Scheibe kalibrieren</h3>';
+  if (!S.src.active) return h + '<p class="muted">Zuerst eine Bildquelle starten.</p></section>';
+  h += '<div class="calgrid"><div>' + boardSvg() + '</div><div>';
+  if (S.calMode) {
+    h += n < 4 ? '<p class="calstep">' + esc(CAL_TEXT[n]) + '</p><p class="muted small">Im Livebild klicken bzw. tippen. Am Touchscreen liegt der Punkt etwas über dem Finger, die Lupe zeigt die Stelle. Punkte lassen sich nachträglich ziehen; feine Korrektur mit den Pfeilen unten. Doppelklick auf den letzten Punkt entfernt ihn.</p>' : '<p class="ok-t"><b>4 Punkte gesetzt.</b> Das grüne Gitter im Livebild muss exakt auf den Drahtringen und Feldgrenzen liegen. Falls nicht: Punkte ziehen.</p>';
+  } else h += ok ? '<p class="ok-t"><b>Kalibriert.</b> Das Gitter wird in der Diagnose und beim Kalibrieren eingeblendet.</p>' : '<p>Du setzt vier Punkte am <b>äußeren Rand des Doppelrings</b>, jeweils an der Feldgrenze 20|1, 6|10, 3|19, 11|14.</p>';
+  h += '</div></div>';
+  if (S.calMode && n > 0) {
+    const sel = S.calSel != null && S.calSel < n ? S.calSel : n - 1;
+    h += '<div class="row wrap mt nudge"><span class="muted small">Feinjustage Punkt</span>' + S.calPts.map((_, i) => '<button class="btn small ' + (i === sel ? 'primary' : '') + '" data-act="calSel" data-i="' + i + '">' + (i + 1) + '</button>').join('') +
+      '<span class="nudgepad"><button class="btn small" data-act="calNudge" data-dx="-1" data-dy="0" aria-label="links">◀</button><button class="btn small" data-act="calNudge" data-dx="0" data-dy="-1" aria-label="hoch">▲</button><button class="btn small" data-act="calNudge" data-dx="0" data-dy="1" aria-label="runter">▼</button><button class="btn small" data-act="calNudge" data-dx="1" data-dy="0" aria-label="rechts">▶</button></span></div>';
+  }
+  if (V.calErr) h += '<div class="note bad">' + esc(V.calErr) + '</div>';
+  if (ok) {
+    const ppm = V.ppm, tri = 8 * ppm;
+    h += '<div class="note ' + (ppm < 0.6 ? 'warn' : 'ok') + '">Auflösung auf der Scheibe: <b>' + ppm.toFixed(2).replace('.', ',') + ' px/mm</b> (Triple-Ring ca. ' + tri.toFixed(1).replace('.', ',') + ' px breit)' + (ppm < 0.6 ? ' – zu klein: Handy näher an die Scheibe oder höhere Kamera-Auflösung wählen.' : ppm < 0.9 ? ' – geht, aber knapp; näher heranrücken verbessert die Treffergenauigkeit.' : '.') + '</div>';
+  }
+  h += '<div class="row wrap mt"><button class="btn ' + (S.calMode ? 'primary' : '') + '" data-act="calToggle">' + (S.calMode ? 'Fertig' : (n ? 'Punkte anpassen' : 'Punkte setzen')) + '</button>' + (n ? '<button class="btn ghost" data-act="calReset">Zurücksetzen</button>' : '') + (S.src.kind === 'sim' ? '<button class="btn" data-act="calSim">Automatisch (Simulator)</button>' : '') + '</div>';
+  if (ok) h += '<div class="refbox mt"><b>Referenzbild:</b> ' + (S.refOK ? '<span class="ok-t">aufgenommen ✓</span>' : '<span class="warn-t">fehlt</span>') + '<p class="muted small">Scheibe leer, keine Hand im Bild, dann aufnehmen. Wird nach jedem Ziehen der Darts automatisch aufgefrischt.</p><button class="btn ' + (S.refOK ? '' : 'primary') + '" data-act="refCapture">' + (S.refOK ? 'Referenz neu aufnehmen' : 'Referenzbild aufnehmen (Scheibe leer)') + '</button></div>';
+  return h + '</section>';
+}
+function pBadge(i) { return '<span class="pbadge" style="--pc:' + PCOL[i % 6] + '">' + (i + 1) + '</span>'; }
+function playerCardHTML() {
+  let h = '<section class="card" id="plCard"><h3><span class="num">3</span>Spieler &amp; Reihenfolge</h3>';
+  h += '<div class="small muted">Antippen wählt einen Spieler aus. Die Reihenfolge der Auswahl ist die Wurfreihenfolge, Spieler 1 hat im ersten Leg den Anwurf, danach wechselt der Anwurf jedes Leg.</div>';
+  const sel = new Set(S.players.map(p => nkey(p.name)));
+  const vis = S.profiles.filter(p => !p.hidden).slice().sort((a, b) => (b.lastUsed || 0) - (a.lastUsed || 0) || a.name.localeCompare(b.name, 'de'));
+  h += '<div class="profs mt">' + (vis.length ? vis.map(p => { const i = S.players.findIndex(q => nkey(q.name) === nkey(p.name)); return '<button class="prof' + (i >= 0 ? ' on' : '') + '" data-act="pickProfile" data-id="' + p.id + '"' + (i < 0 && S.players.length >= 6 ? ' disabled' : '') + '>' + (i >= 0 ? pBadge(i) : '') + esc(p.name) + '</button>'; }).join('') : '<span class="muted small">Noch keine Spielerprofile – unten einen Namen eintragen.</span>') + '</div>';
+  h += '<div class="row wrap mt newpl"><input id="newName" type="text" maxlength="24" placeholder="Neuer Spieler: Name" enterkeyhint="done" autocomplete="off"><button class="btn" data-act="newPlayer">+ Anlegen &amp; auswählen</button></div>';
+  h += '<div class="order mt"><div class="small muted">Wurfreihenfolge' + (S.players.length ? ' (' + S.players.length + ' von max. 6)' : '') + '</div>';
+  if (!S.players.length) h += '<p class="muted">Noch niemand ausgewählt.</p>';
+  S.players.forEach((p, i) => {
+    h += '<div class="orow">' + pBadge(i) + '<b class="oname">' + esc(p.name) + '</b>' + (i === 0 ? '<span class="tag">Anwurf Leg 1</span>' : '') +
+      '<span class="obtn"><button class="btn small" data-act="plUp" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="nach oben">▲</button><button class="btn small" data-act="plDown" data-i="' + i + '"' + (i === S.players.length - 1 ? ' disabled' : '') + ' aria-label="nach unten">▼</button><button class="btn small ghost" data-act="plRemove" data-i="' + i + '" aria-label="aus diesem Spiel nehmen">✕</button></span></div>';
+  });
+  if (S.players.length > 1) h += '<div class="row wrap mt"><button class="btn small ghost" data-act="plShuffle">Reihenfolge auslosen</button><button class="btn small ghost" data-act="plClear">Auswahl leeren</button></div>';
+  h += '</div>';
+  h += '<div class="rules mt"><label>Startpunkte <select data-cfg="start" data-type="int">' + [301, 501, 701].map(v => '<option' + (S.cfg.start === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>';
+  h += '<label>Beenden mit <select data-cfg="out">' + [['double', 'Double-Out'], ['straight', 'Straight-Out'], ['master', 'Master-Out']].map(o => '<option value="' + o[0] + '"' + (S.cfg.out === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+  h += '<label>Beginnen mit <select data-cfg="in"><option value="straight"' + (S.cfg.in === 'straight' ? ' selected' : '') + '>Straight-In</option><option value="double"' + (S.cfg.in === 'double' ? ' selected' : '') + '>Double-In</option></select></label></div></section>';
+  return h;
+}
+function renderSetup() {
+  const missing = [];
+  if (!S.src.active) missing.push('Bildquelle starten');
+  if (!S.calOK) missing.push('Scheibe kalibrieren');
+  else if (!S.refOK) missing.push('Referenzbild aufnehmen');
+  if (!S.players.length) missing.push('Spieler auswählen');
+  let h = srcCardHTML() + calCardHTML() + playerCardHTML();
+  h += '<div class="card cta"><button class="btn primary big" data-act="startGame"' + (missing.length ? ' disabled' : '') + '>Spiel starten</button>' + (missing.length ? '<p class="muted small">Noch offen: ' + missing.join(', ') + '</p>' : '<p class="muted small">' + esc(S.players[0].name) + ' beginnt. Nach jeder Aufnahme die Darts ziehen – sobald die Scheibe leer ist, ist der Nächste dran.</p>') + '</div>';
+  return h;
+}
+function renderCalPanel() { const el = $('#calCard'); if (el) { el.outerHTML = calCardHTML(); } }
+
+/* ---------- Probewurf ---------- */
+function dartChipHTML(d, per, ti, di, dim) {
+  if (!d) return '<span class="chip empty">·</span>';
+  let cls = 'chip';
+  if (per && per.void) cls += ' void'; if (per && per.st === 'bust') cls += ' bust'; if (d.auto) cls += ' auto'; if (d.src === 'manual') cls += ' man'; if (dim) cls += ' dim';
+  if (d.margin != null && d.margin < SET.tipTol && d.src === 'auto') cls += ' edge';
+  const v = per && per.v != null ? per.v : d.score;
+  return '<span class="' + cls + '" data-act="editDart" data-ti="' + ti + '" data-di="' + di + '" title="Klicken zum Korrigieren">' + esc(d.label) + '<small>' + (d.mult ? (per && per.v === 0 && d.score ? '0' : v) : '') + '</small></span>';
+}
+function renderPlay() {
+  const g = S.game, n = g.players.length, leg = C.curLeg(g), ev = C.evalLeg(g, leg), st = C.playerStats(g, { live: true });
+  const legNo = g.legs.length;
+  const lastDone = ev.rounds.filter(r => r.complete).pop();
+  let h = '<section class="card sb"><div class="sbhead"><div><b>Leg ' + legNo + '</b> · ' + esc(cfgText(g.cfg)) + ' · Anwurf: ' + esc(pname(leg.start)) + '</div><div class="muted small">Runde ' + (Math.floor(leg.turns.length / n) + 1) + '</div></div>';
+  if (S.banner) h += '<div class="banner ' + S.banner.kind + '">' + esc(S.banner.text) + '</div>';
+  if (ev.pendingPull && !S.banner) h += '<div class="banner pull">' + (ev.winner !== null ? 'Leg beendet – ' : 'Aufnahme komplett – ') + 'bitte Darts ziehen. Sobald die Scheibe leer ist, ist ' + esc(pname(FLOW.expectedPlayerIdx())) + ' dran.</div>';
+  else if (!ev.pendingPull && ev.winner === null && !S.banner) h += '<div class="banner turnnow">' + pBadge(ev.cur) + ' <b>' + esc(pname(ev.cur)) + '</b>&nbsp;ist dran' + (ev.open ? ' – Dart ' + Math.min(3, ev.open.used + 1) + ' von 3' : '') + '</div>';
+  h += '<div class="pgrid">';
+  g.players.forEach((pl, i) => {
+    const isCur = ev.winner !== null ? ev.winner === i : ev.cur === i && !ev.pendingPull || (ev.pendingPull && ev.open && ev.open.p === i);
+    const open = ev.open && ev.open.p === i ? ev.open : null;
+    let turnIdx = -1; for (let k = leg.turns.length - 1; k >= 0; k--) if (leg.turns[k].p === i) { turnIdx = k; break; }
+    const turn = turnIdx >= 0 ? leg.turns[turnIdx] : null, R = turnIdx >= 0 ? ev.turns[turnIdx] : null;
+    let chips = '';
+    for (let k = 0; k < 3; k++) { const d = turn && turn.darts[k]; chips += dartChipHTML(d, R && R.perDart[k], turnIdx, k, !open); }
+    const dartsLeft = open ? Math.max(0, 3 - open.used) : 3;
+    let chk = null;
+    if (SET.checkout && ev.winner === null && ev.inn[i] && !(open && open.complete)) { const maxR = g.cfg.out === 'double' ? 170 : 180; if (ev.rem[i] <= maxR) chk = C.checkout(ev.rem[i], dartsLeft, g.cfg.out); }
+    const rr = lastDone && lastDone.turns.find(t => t.p === i);
+    const isWin = ev.winner === i;
+    h += '<div class="pl ' + (isCur ? 'cur ' : '') + (isWin ? 'win ' : '') + '">';
+    h += '<div class="plhead">' + pBadge(i) + '<b class="nm">' + esc(pname(i)) + '</b>' + (leg.start === i ? '<span class="tag">Anwurf</span>' : '') + '<span class="legs" title="Gewonnene Legs">' + st[i].legsWon + '</span></div>';
+    h += '<div class="rem' + (open && open.bust ? ' bust' : '') + '">' + ev.rem[i] + '</div>';
+    if (open && ev.rem[i] !== open.startRem && !open.bust) h += '<div class="small muted">vor der Aufnahme: ' + open.startRem + '</div>';
+    if (!ev.inn[i]) h += '<div class="small warn-t">Double-In nötig</div>';
+    h += '<div class="turn"><div class="chips">' + chips + '</div><div class="tsum ' + (open ? '' : 'dim') + '">' + (R ? (R.bust ? 'BUST' : 'Σ ' + R.score) : 'Σ –') + '</div></div>';
+    h += '<div class="small muted rnd">' + (rr ? 'Runde ' + lastDone.n + ': <b>' + rr.score + '</b>' + (lastDone.winners.includes(i) ? ' <span class="crown">♛ Rundensieger</span>' : '') : 'Rundenwertung: –') + '</div>';
+    h += '<div class="small muted stl">Ø ' + fmt1(st[i].avg) + ' · Best ' + st[i].best + ' · 180er ' + st[i].n180 + '</div>';
+    if (chk) h += '<div class="chk">Checkout: <b>' + chk.join(' · ') + '</b></div>';
+    h += '</div>';
+  });
+  h += '</div>';
+  if (lastDone) h += '<div class="roundline">' + esc(roundText(lastDone)) + '</div>';
+  h += '<div class="row wrap mt ctrl"><button class="btn" data-act="undoDart">↶ Dart zurück</button><button class="btn" data-act="undoTurn">↶ Aufnahme zurück</button><button class="btn" data-act="addDartManual">+ Dart nachtragen</button><button class="btn" data-act="missDart">Fehlwurf</button><button class="btn primary" data-act="nextPlayer">Aufnahme beenden ▸</button></div>';
+  h += '<div class="row wrap mt"><button class="btn" data-act="endOpen">Spiel beenden &amp; speichern</button></div></section>';
+  // Verlauf
+  h += '<section class="card"><h3>Verlauf dieses Legs <span class="muted small">(Dart anklicken zum Korrigieren)</span></h3><div class="hist">';
+  if (!leg.turns.length) h += '<p class="muted">Noch keine Aufnahmen.</p>';
+  for (let k = ev.turns.length - 1, shown = 0; k >= 0 && shown < 40; k--, shown++) {
+    const R = ev.turns[k], t = leg.turns[k];
+    h += '<div class="hrow"><span class="hn">' + (R.round + 1) + '</span><span class="hp">' + pBadge(R.p) + esc(pname(R.p)) + '</span><span class="hd">';
+    for (let d = 0; d < Math.max(3, t.darts.length); d++) h += dartChipHTML(t.darts[d], R.perDart[d], k, d, false);
+    h += '</span><span class="hs">' + (R.bust ? '<b class="bust-t">BUST</b>' : R.score) + '</span><span class="hr">→ ' + R.remAfter + (R.finish ? ' ✓' : '') + '</span></div>';
+  }
+  h += '</div></section>';
+  return h;
+}
+
+/* ---------- Statistik ---------- */
+function statRowHTML(s) { return '<tr><td><b>' + esc(s.name) + '</b></td><td class="num">' + fmt1(s.avg) + '</td><td class="num">' + s.best + '</td><td class="num">' + s.n180 + '</td><td class="num">' + s.legsWon + '</td></tr>'; }
+function renderStats() {
+  let h = '';
+  if (!storageOK) h += '<div class="note warn">Lokaler Speicher ist in dieser Ansicht nicht verfügbar – Statistik und Historie gelten nur, solange die Seite geöffnet bleibt. Als lokale Datei oder auf eigenem Hosting geöffnet, speichert Chrome dauerhaft.</div>';
+  h += '<section class="card"><h3>Live-Statistik <span class="muted small">laufendes Spiel</span></h3>';
+  if (S.game) { const st = C.playerStats(S.game, { live: true }); h += '<table class="tbl"><thead><tr><th>Spieler</th><th>Ø 3-Dart</th><th>Höchste Aufnahme</th><th>180er</th><th>Legs gewonnen</th></tr></thead><tbody>' + st.map(statRowHTML).join('') + '</tbody></table>'; }
+  else h += '<p class="muted">Kein laufendes Spiel.</p>';
+  h += '</section>';
+  const today = C.localDay(Date.now()), tg = S.history.filter(c => C.localDay(c.endedAt) === today);
+  h += '<section class="card"><h3>Tageshistorie <span class="muted small">' + dateStr(Date.now()) + '</span></h3>';
+  if (!tg.length) h += '<p class="muted">Heute noch kein abgeschlossenes Spiel.</p>';
+  tg.slice().reverse().forEach(c => {
+    const st = C.gameStatsFromCompact(c);
+    h += '<div class="gh"><div class="small muted">' + timeStr(c.endedAt).slice(0, 5) + ' Uhr · ' + esc(cfgText(c.cfg)) + ' · ' + c.legs.filter(l => l.done).length + ' Leg(s)</div><table class="tbl"><thead><tr><th>Spieler</th><th>Ø 3-Dart</th><th>Höchste Aufnahme</th><th>180er</th><th>Legs gewonnen</th></tr></thead><tbody>' + st.map(statRowHTML).join('') + '</tbody></table></div>';
+  });
+  h += '</section>';
+  const agg = C.aggregateAllTime(S.history);
+  h += '<section class="card"><h3>Spielerprofile &amp; Allzeithistorie <span class="muted small">Zeile antippen für alle Spiele</span></h3>';
+  if (!agg.length) h += '<p class="muted">Noch keine abgeschlossenen Spiele gespeichert.</p>';
+  else h += '<table class="tbl"><thead><tr><th>Spieler</th><th>Spiele</th><th>Legs gespielt</th><th>Legs gewonnen</th><th>Gesamt-Ø</th><th>Beste Aufnahme</th><th>180er gesamt</th></tr></thead><tbody>' + agg.map(a => '<tr class="click" data-act="profDetail" data-n="' + esc(a.name) + '"><td><b>' + esc(a.name) + '</b></td><td class="num">' + a.games + '</td><td class="num">' + a.legsPlayed + '</td><td class="num">' + a.legsWon + '</td><td class="num">' + fmt1(a.avg) + '</td><td class="num">' + a.best + '</td><td class="num">' + a.n180 + '</td></tr>').join('') + '</tbody></table>';
+  const noGames = S.profiles.filter(p => !agg.some(a => nkey(a.name) === nkey(p.name)));
+  if (noGames.length) h += '<p class="small muted mt">Profile ohne abgeschlossenes Spiel: ' + noGames.map(p => '<button class="linkbtn" data-act="profDetail" data-n="' + esc(p.name) + '">' + esc(p.name) + '</button>').join(', ') + '</p>';
+  const hid = S.profiles.filter(p => p.hidden);
+  if (hid.length) h += '<p class="small muted">Ausgeblendet (nicht in der Auswahl): ' + hid.map(p => '<button class="linkbtn" data-act="profDetail" data-n="' + esc(p.name) + '">' + esc(p.name) + '</button>').join(', ') + '</p>';
+  h += '<div class="row wrap mt"><button class="btn" data-act="expJson">Sicherung als JSON</button><button class="btn" data-act="expCsv">Statistik als CSV</button></div><p class="muted small mt">Statistik und Historie entstehen ausschließlich automatisch aus abgeschlossenen Spielen („Spiel beenden &amp; speichern“). Abgebrochene Spiele (Reset) fließen nicht ein. Gespeichert wird lokal im Browser; der Export dient als Sicherung.</p></section>';
+  return h;
+}
+function exportJSON() { return JSON.stringify({ app: 'DartCam', version: 2, exportedAt: new Date().toISOString(), profiles: S.profiles, games: S.history }, null, 1); }
+function profileDetail(name) {
+  const k = nkey(name), pr = profileByName(name);
+  const games = S.history.filter(c => (c.players || []).some(n => nkey(n) === k)).slice().reverse();
+  const agg = C.aggregateAllTime(S.history).find(a => nkey(a.name) === k);
+  let h = '<h3>' + esc(pr ? pr.name : name) + '</h3>';
+  if (agg) h += '<div class="kpis"><div><b>' + agg.games + '</b><span>Spiele</span></div><div><b>' + agg.legsWon + ' / ' + agg.legsPlayed + '</b><span>Legs gewonnen</span></div><div><b>' + fmt1(agg.avg) + '</b><span>Gesamt-Ø</span></div><div><b>' + agg.best + '</b><span>Beste Aufnahme</span></div><div><b>' + agg.n180 + '</b><span>180er</span></div></div>';
+  else h += '<p class="muted">Noch kein abgeschlossenes Spiel.</p>';
+  if (games.length) {
+    h += '<div class="tscroll"><table class="tbl"><thead><tr><th>Datum</th><th>Modus</th><th>Gegner</th><th>Legs</th><th>Ø</th><th>Best</th><th>180er</th></tr></thead><tbody>';
+    games.forEach(c => { const st = C.gameStatsFromCompact(c), me = st.find(s => nkey(s.name) === k); if (!me) return; const opp = st.filter(s => s !== me).map(s => s.name + ' ' + s.legsWon).join(', ') || 'allein';
+      h += '<tr><td>' + dateStr(c.endedAt) + ' ' + timeStr(c.endedAt).slice(0, 5) + '</td><td>' + esc(cfgText(c.cfg)) + '</td><td>' + esc(opp) + '</td><td class="num">' + me.legsWon + '</td><td class="num">' + fmt1(me.avg) + '</td><td class="num">' + me.best + '</td><td class="num">' + me.n180 + '</td></tr>'; });
+    h += '</tbody></table></div>';
+  }
+  h += '<div class="row wrap end mt">' + (pr ? '<button class="btn ghost" id="phide">' + (pr.hidden ? 'In der Auswahl wieder anzeigen' : 'In der Auswahl ausblenden') + '</button>' : '') + '<button class="btn primary" data-close>Schließen</button></div><p class="small muted">Ausblenden entfernt nur den Namen aus der Schnellauswahl, die Historie bleibt erhalten.</p>';
+  modal(h, m => { const b = $('#phide', m); if (b) b.onclick = () => { pr.hidden = !pr.hidden; if (pr.hidden) S.players = S.players.filter(p => nkey(p.name) !== k); saveProfiles(); saveSetup(); closeModal(); renderAll(); }; });
+}
+function exportCSV() {
+  const rows = [['Datum', 'Uhrzeit', 'Modus', 'Spieler', 'Legs gespielt', 'Legs gewonnen', '3-Dart-Average', 'Beste Aufnahme', '180er', 'Darts', 'Punkte']];
+  S.history.forEach(c => C.gameStatsFromCompact(c).forEach(s => rows.push([dateStr(c.endedAt), timeStr(c.endedAt), cfgText(c.cfg), s.name, s.legsPlayed, s.legsWon, fmt1(s.avg), s.best, s.n180, s.darts, s.points])));
+  return toCSV(rows);
+}
+
+/* ---------- Diagnose ---------- */
+function detCardHTML(e) {
+  const d = e.det, c = d.color;
+  return '<div class="det' + (e.ignored ? ' ign' : '') + '">' + (e.thumb ? '<img src="' + e.thumb + '" alt="Ausschnitt">' : '<div class="noimg"></div>') + '<div class="dbody"><div><b>' + (e.ignored ? 'außerhalb (ignoriert)' : esc(d.dart ? d.dart.label : '–') + (d.dart && d.dart.score ? ' · ' + d.dart.score : '')) + '</b> <span class="muted small">' + timeStr(e.t) + '</span></div>' +
+    (e.player != null && e.player >= 0 ? '<div class="small">Gewertet für: ' + esc(pname(e.player)) + ' (nach Reihenfolge)</div>' : '') + '<div class="small muted">Spitze x ' + fmt1(d.board[0]) + ' / y ' + fmt1(d.board[1]) + ' mm · r ' + fmt1(d.r) + ' mm · Grenzabstand ' + (d.margin ? fmt1(d.margin.mm) + ' mm (' + d.margin.kind + ')' : '–') + '</div><div class="small muted">Spitzenseite per ' + esc(d.method) + ' · Streckung ' + fmt1(d.elong) + ' · Fläche ' + d.area + ' px · Flight-Pixel ' + d.nFlight + ' · Qualität ' + Math.round(d.quality * 100) + ' %</div></div></div>';
+}
+function renderDiagDets() { const el = $('#diagDets'); if (el) el.innerHTML = S.dets.length ? S.dets.slice(0, 12).map(detCardHTML).join('') : '<p class="muted">Noch keine Erkennungen. Wirf einen Dart oder nutze den Simulator.</p>'; }
+let protoFilter = 'alle';
+function renderDiagLog() {
+  const el = $('#diagLog'); if (!el) return;
+  let list = S.proto.slice().reverse();
+  if (protoFilter === 'warn') list = list.filter(e => e.level !== 'info'); else if (protoFilter !== 'alle') list = list.filter(e => e.cat === protoFilter);
+  el.innerHTML = list.slice(0, 150).map(e => '<div class="lrow ' + e.level + '"><span class="lt">' + timeStr(e.t) + '</span><span class="lc">' + esc(e.cat) + '</span><span class="lm">' + esc(e.msg) + (e.thumb ? ' <img class="lth" src="' + e.thumb + '" alt="">' : '') + '</span></div>').join('') || '<p class="muted">Keine Einträge.</p>';
+}
+function renderDiag() {
+  const cats = ['alle', 'warn', 'Erkennung', 'Spiel', 'Korrektur', 'Kamera', 'Kalibrierung', 'Störung'];
+  let h = '<section class="card"><h3>Diagnose-Modus</h3><div class="row wrap"><label class="chk"><input type="checkbox" data-set="diag" data-type="bool"' + (SET.diag ? ' checked' : '') + '> Diagnose-Overlay im Livebild (Farbwerte, Spitze, Achse, Raster)</label><label class="chk"><input type="checkbox" data-set="showMask" data-type="bool"' + (SET.showMask ? ' checked' : '') + '> Erkannte Änderungen rot markieren</label></div>';
+  h += '<div class="kv" id="vstate"></div><p class="muted small mt">Gelb = Spitze und Dart-Achse, rosa Kreis = Flight-Schwerpunkt. „Grenzabstand“ ist der Abstand der erkannten Spitze zur nächsten Wertungsgrenze – kleine Werte sind unsicher.</p></section>';
+  h += '<section class="card"><h3>Letzte Erkennungen</h3><div id="diagDets"></div></section>';
+  h += '<section class="card"><h3>Protokoll <span class="muted small">Erkennungen, Warnungen und Fehlzuordnungen</span></h3><div class="row wrap"><select id="pf">' + cats.map(c => '<option value="' + c + '"' + (protoFilter === c ? ' selected' : '') + '>' + (c === 'alle' ? 'Alle Einträge' : c === 'warn' ? 'Nur Warnungen/Fehler' : c) + '</option>').join('') + '</select><button class="btn" data-act="logJson">Export JSON</button><button class="btn" data-act="logJsonT">Export JSON mit Bildausschnitten</button><button class="btn" data-act="logCsv">Export CSV</button></div><div id="diagLog" class="log mt"></div></section>';
+  return h;
+}
+function updateVState() {
+  const el = $('#vstate'); if (!el) return;
+  el.innerHTML = [['Status', VC.state], ['Bewegung im Bild', (VC.motion * 100).toFixed(2).replace('.', ',') + ' %'], ['Ruhe seit', fmt0(VC.stableFor || 0) + ' ms'], ['Auswertezeit', fmt0(VC.evalMs) + ' ms'], ['Darts auf der Scheibe', VC.dartsOnBoard], ['Auflösung Scheibe', V.ppm ? V.ppm.toFixed(2).replace('.', ',') + ' px/mm' : '–'], ['Fluchtpunkt (Spitzenrichtung)', V.cam ? (V.cam.ok ? 'geschätzt' : 'Bildmitte (Schätzung nicht möglich)') : '–']].map(r => '<div><span class="muted">' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>').join('');
+}
+
+/* ---------- Einstellungen ---------- */
+function rangeRow(key, label, min, max, step, unit, help, scale) {
+  const v = SET[key];
+  return '<div class="srow"><label>' + label + '<span class="sval" id="sv_' + key + '" data-u="' + (unit || '') + '">' + String(Math.round(v * 1000) / 1000).replace('.', ',') + (unit || '') + '</span></label><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '" data-set="' + key + '" data-type="num"><div class="small muted">' + help + '</div></div>';
+}
+function renderSettings() {
+  let h = srcCardHTML() + calCardHTML() + '<section class="card"><h3>Bildauswertung</h3>';
+  h += rangeRow('T', 'Differenzschwelle', 12, 80, 1, '', 'Wie stark sich ein Pixel zur Referenz ändern muss. Niedriger = empfindlicher (auch Schatten und Rauschen), höher = unempfindlicher (dunkle Darts auf dunklen Feldern können verschwinden).');
+  h += rangeRow('minAreaK', 'Mindestgröße Dart (Faktor)', 0.3, 3, 0.1, '×', 'Kleinere Änderungen werden als Rauschen ignoriert.');
+  h += rangeRow('maxAreaK', 'Maximalgröße Dart (Faktor)', 0.5, 4, 0.1, '×', 'Größere Flächen gelten als Störung (Hand, Körper).');
+  h += rangeRow('rctx', 'Auswertebereich (mm um die Mitte)', 190, 420, 5, ' mm', 'Alles außerhalb wird ignoriert (Wand, Hintergrund). Mindestens so groß, dass Flights am Scheibenrand hineinragen: 280–320 mm.');
+  h += '<div class="srow"><label>Verarbeitungsbreite<select data-set="procW" data-type="int">' + [640, 960, 1280, 1600].map(v => '<option' + (SET.procW === v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label><div class="small muted">Höher = genauer, aber langsamer. Ändern setzt die Kalibrierung zurück, wenn sich das Seitenverhältnis ändert.</div></div>';
+  h += '<label class="chk"><input type="checkbox" data-set="shadow" data-type="bool"' + (SET.shadow ? ' checked' : '') + '> Schattenfilter (Dart-Schatten auf der Scheibe ausblenden)</label></section>';
+  h += '<section class="card"><h3>Zeitverhalten</h3>';
+  h += rangeRow('motionFrac', 'Bewegungsschwelle', 0.0002, 0.01, 0.0001, '', 'Anteil veränderter Bildpunkte, ab dem „Bewegung“ gilt. Bei flackernder Kamera erhöhen.');
+  h += rangeRow('stableMs', 'Ruhezeit vor Auswertung', 150, 1500, 10, ' ms', 'So lange muss das Bild ruhig sein (Dart wackelt nach).');
+  h += rangeRow('confirmMs', 'Bestätigungszeit', 0, 1000, 10, ' ms', 'Ein Ergebnis muss so lange unverändert bleiben, bevor es zählt.');
+  h += '</section><section class="card"><h3>Spitzenposition</h3>';
+  h += rangeRow('tipOffset', 'Spitzenkorrektur', -6, 8, 0.5, ' px', 'Verschiebt die erkannte Spitze entlang der Dart-Achse (+ = Richtung Scheibe). Falls Darts systematisch zu weit „vor“ der Spitze gewertet werden, hier nachstellen.');
+  h += rangeRow('hyst', 'Spitzen-Empfindlichkeit', 0.3, 0.9, 0.05, '', 'Wie schwach ein Bildpunkt neben einem Dart sein darf, um noch zur Dartspitze zu zählen (Schwelle relativ zur Erkennungsschwelle). Niedriger = dünne Spitzen werden besser erfasst, aber mehr Rauschen wächst an. 0,9 schaltet es praktisch ab.');
+  h += rangeRow('satMin', 'Flight-Erkennung für die Ausrichtung', 0.15, 0.7, 0.01, '', 'Nur für die Frage, welches Ende des Darts die Spitze ist: Ab dieser Farbsättigung gelten Bildpunkte als Flight. Spieler werden NICHT über die Farbe erkannt, sondern über die Reihenfolge.');
+  h += rangeRow('tipTol', 'Erwartete Ungenauigkeit', 1, 8, 0.5, ' mm', 'Treffer näher als dieser Wert an einer Wertungsgrenze werden als Grenzfall markiert.');
+  h += '</section><section class="card"><h3>Spiel</h3>';
+  h += '<label class="chk"><input type="checkbox" data-set="checkout" data-type="bool"' + (SET.checkout ? ' checked' : '') + '> Checkout-Hinweise anzeigen</label><br><label class="chk"><input type="checkbox" data-set="sound" data-type="bool"' + (SET.sound ? ' checked' : '') + '> Töne</label><br><label class="chk"><input type="checkbox" data-set="autoAssign" data-type="bool"' + (SET.autoAssign ? ' checked' : '') + '> Bei sicherer Farbabweichung (erster Dart einer Aufnahme) Spieler automatisch umstellen</label>';
+  h += '<div class="row mt"><button class="btn ghost" data-act="setDefault">Alle Einstellungen auf Standard</button></div></section>';
+  return h;
+}
+
+/* ---------- Anleitung ---------- */
+function renderHelp() {
+  const inFrame = window.self !== window.top;
+  return '<section class="card help">' +
+    (inFrame ? '<div class="note warn"><b>Du siehst gerade die Vorschau-Version.</b> In dieser Ansicht blockiert der Browser den Kamerazugriff. Mit <b>Simulator</b> und <b>Testvideo</b> funktioniert alles andere. Für die echte Webcam: <button class="btn small primary" data-act="saveSelf">App als Datei speichern</button> und die Datei doppelklicken (öffnet in Chrome).</div>' : '') +
+    '<h3>Tablet mit Handy als Kamera (ohne Laptop)</h3><ol>' +
+    '<li><b>Einmalig – Seite auf HTTPS bereitstellen:</b> Die Datei <i>DartCam.html</i> in <i>index.html</i> umbenennen und bei einem kostenlosen Hoster hochladen (z. B. GitHub Pages, Netlify oder Cloudflare Pages). Du bekommst eine Adresse mit <b>https://</b>, die du auf Tablet und Handy öffnest. (Der Claude-Vorschau-Link taugt dafür nicht – dort ist die Kamera gesperrt.)</li>' +
+    '<li><b>Tablet:</b> Adresse in Chrome öffnen, bei „Bildquelle“ auf <b>Handy-Kamera koppeln</b> tippen und den Kamerazugriff erlauben. Es erscheint ein QR-Code.</li>' +
+    '<li><b>Handy:</b> dieselbe Adresse öffnen, <b>„Dieses Gerät ist die Handy-Kamera“</b> wählen (oder <i>#kamera</i> an die Adresse hängen), <b>Kamera starten</b>, dann <b>Tablet-Code scannen</b> und das Handy vor den QR-Code des Tablets halten.</li>' +
+    '<li><b>Handy → Tablet:</b> Das Handy zeigt seinen Antwort-Code. Am Tablet <b>„Weiter: Antwort scannen“</b> tippen und die Tablet-Kamera davor halten. Danach erscheint das Handy-Bild im Tablet. Funktioniert Scannen nicht, den Code stattdessen <b>kopieren</b> und auf dem anderen Gerät einfügen (z. B. per Messenger-Nachricht an dich selbst).</li>' +
+    '<li><b>Handy montieren</b> (Querformat, mittig vor der Scheibe, ganze Scheibe im Bild) und am Tablet <b>Belichtung sperren</b> tippen – das wirkt auf die Handy-Kamera. Dann wie gewohnt kalibrieren: Am Touchscreen liegt der gesetzte Punkt über dem Finger, die Lupe zeigt die Stelle, mit den Pfeilen justierst du fein nach.</li></ol>' +
+    '<ul><li>Beide Geräte müssen im selben WLAN sein. Gast-WLANs mit „Geräteisolierung“ blockieren die Verbindung – dann das Handy als Hotspot nutzen und das Tablet damit verbinden.</li><li>Das Video geht direkt vom Handy ans Tablet, nichts wird ins Internet hochgeladen. Auf beiden Geräten muss Chrome im Vordergrund und das Display an bleiben.</li><li>Bricht die Verbindung ab, erscheint am Tablet „Neu koppeln“. Spiel, Kalibrierung und Referenz bleiben erhalten; Kopplung wiederholen und weiterspielen.</li><li>Mit <b>Großanzeige</b> (oben rechts) zeigt das Tablet nur den Spielstand, groß lesbar; die Erkennung läuft im Hintergrund weiter. <b>⛶</b> schaltet Vollbild um.</li></ul>' +
+    '<h3>So richtest du alles ein (Laptop mit DroidCam)</h3><ol>' +
+    '<li><b>Handy-App:</b> DroidCam (Android/iPhone) aus dem App-Store installieren und starten. Die Seite zeigt eine WLAN-Adresse (IP und Port) an.</li>' +
+    '<li><b>Windows-Client:</b> „DroidCam Client“ von dev47apps.com installieren, IP und Port eintragen, <i>Start</i>. (Alternativ per USB, siehe DroidCam-Hilfe.) Der Client muss laufen, die Vorschau dort darf stören – nur ein Programm kann die Kamera nutzen, im Zweifel den Client minimieren.</li>' +
+    '<li><b>Chrome:</b> Diese App als Datei öffnen (oder als Link auf eigenem Hosting), „Kamera starten“, Zugriff erlauben und in der Liste <b>DroidCam Video</b> wählen. Läuft nur eine Kamera, wird sie automatisch genommen.</li>' +
+    '<li><b>Handy platzieren:</b> Querformat, fest montiert, direkt vor der Scheibe so mittig wie möglich (je frontaler, desto kleiner der Perspektivfehler). Ganze Scheibe inklusive Doppelring im Bild, Scheibe möglichst groß (ideal über 450 px Durchmesser bei der Auflösung). Autofokus und Belichtung in der Handy-App sperren (AE/AF-Lock), Display-Abschaltung und Automatik-Drehung deaktivieren, Handy ans Ladegerät.</li>' +
+    '<li><b>Kalibrieren:</b> Vier Punkte am äußeren Rand des Doppelrings setzen (20|1, 6|10, 3|19, 11|14), Raster prüfen, dann bei leerer Scheibe das Referenzbild aufnehmen.</li>' +
+    '<li><b>Spieler antippen (Reihenfolge = Wurfreihenfolge), Spiel starten.</b> Neue Namen einmal anlegen, danach stehen sie als Profil zur Auswahl.</li></ol>' +
+    '<h3>So läuft ein Spiel</h3><ul><li>Der Spieler, der dran ist, wirft seine 3 Darts. Jeder erkannte Dart wird ihm gutgeschrieben.</li><li><b>Spielerwechsel:</b> Darts ziehen – sobald die Scheibe wieder leer ist, ist der Nächste dran. Wurden weniger als 3 Darts erkannt (z. B. einer neben die Scheibe), zählen die fehlenden als Fehlwurf.</li><li>Ging ein Dart unerkannt durch, mit „+ Dart nachtragen“ korrigieren. Fielen alle 3 neben die Scheibe, „Aufnahme beenden“ tippen.</li><li>Landet ein 4. Dart auf der Scheibe, bevor gezogen wurde, wird die Aufnahme automatisch beendet und der Dart dem Nächsten gutgeschrieben.</li></ul>' +
+    '<h3>Tipps für gute Erkennung</h3><ul><li>Gleichmäßiges, blendfreies Licht. Keine Lichtquelle, die direkt in die Kamera oder auf die Scheibe spiegelt.</li><li>Farbige Flights helfen der App zu erkennen, welches Ende des Darts die Spitze ist. Die Farbe muss nicht je Spieler verschieden sein.</li><li>Fenster mit der App sichtbar lassen: Chrome drosselt verdeckte oder minimierte Fenster.</li><li>Nach einem Wechsel von Kamera, Position oder Licht: Kalibrierung und Referenz neu.</li></ul>' +
+    '<h3>Link mit Kamera</h3><p>Chrome erlaubt Kamera nur bei <b>https://</b>, <b>localhost</b> oder einer lokal geöffneten Datei. Am Laptop läuft die Datei deshalb lokal; für einen teilbaren Link (und fürs Tablet) legst du dieselbe Datei als <i>index.html</i> auf eine beliebige HTTPS-Seite (z. B. GitHub Pages oder Netlify). Das Video verlässt dabei nie deine Geräte – die Auswertung läuft komplett im Browser.</p></section>';
+}
+
+/* ---------- Video-Pane ---------- */
+function renderSimPanel() {
+  const el = $('#simPanel'); if (!el) return;
+  if (S.src.kind !== 'sim') { el.innerHTML = ''; return; }
+  const tg = ['BULL', '25', 'T20', 'T19', 'T18', 'D20', 'D16', 'S20', 'S1', 'T1', 'D1'];
+  el.innerHTML = '<div class="simp"><b>Simulator</b> – auf die Scheibe klicken wirft dort einen Dart.<div class="row wrap mt small"><label class="chk"><input type="checkbox" data-sim="auto"' + (SIM.auto ? ' checked' : '') + '> Flight-Farbe je Spieler (nur Optik)</label>' +
+    SIM_COLORS.map((c, i) => '<button class="swb ' + (!SIM.auto && SIM.sel === i ? 'sel' : '') + '" data-act="simColor" data-i="' + i + '" style="background:rgb(' + c.rgb.join(',') + ')" title="' + c.n + '"></button>').join('') + '</div>' +
+    '<div class="row wrap mt small"><label>Zielwurf <select data-sim="target">' + tg.map(t => '<option' + (SIM.target === t ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label><label>Streuung <input type="number" min="0" max="60" value="' + SIM.sigma + '" data-sim="sigma" style="width:56px"> mm</label><button class="btn small" data-act="simRandom">Zielwurf</button><button class="btn small" data-act="simPull">Darts ziehen</button><button class="btn small" data-act="simHand">Hand im Bild</button></div>' +
+    '<div class="row wrap mt small"><label class="chk"><input type="checkbox" data-sim="noise"' + (SIM.noise ? ' checked' : '') + '> Bildrauschen</label><label>Licht <input type="range" min="0.85" max="1.15" step="0.01" value="' + SIM.light + '" data-sim="light"></label></div></div>';
+}
+function renderSrcBar() {
+  const el = $('#srcBar'); if (!el) return;
+  if (V.canvas) V.canvas.classList.toggle('cal', !!S.calMode);
+  el.innerHTML = '<label class="chk"><input type="checkbox" data-set="diag" data-type="bool"' + (SET.diag ? ' checked' : '') + '> Diagnose-Overlay</label>' + (S.src.active && S.calOK ? '<button class="btn small" data-act="refCapture" title="Scheibe leer und ruhig, dann aufnehmen">Referenz neu aufnehmen</button>' : '') + (S.calMode ? '<span class="pill warn">Kalibriermodus</span>' : '');
+}
+
+/* ---------- Gesamt-Rendering ---------- */
+function renderHeader() {
+  $('#tabs').innerHTML = TABS.map(t => '<button class="tab ' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-t="' + t[0] + '">' + t[1] + '</button>').join('');
+}
+function renderPanel() {
+  const ae = document.activeElement, aid = ae && ae.id, sel = ae && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+  let h = '';
+  const showVideo = ['spiel', 'diagnose', 'einstellungen'].includes(S.tab);
+  $('#videoPane').style.display = showVideo ? '' : 'none';
+  $('#main').classList.toggle('single', !showVideo);
+  $('#main').classList.toggle('zen', !!S.zen && S.tab === 'spiel' && S.phase === 'play');
+  const zb = $('#zenBtn'); if (zb) zb.textContent = S.zen ? 'Bild zeigen' : 'Großanzeige';
+  if (S.tab === 'spiel') h = S.phase === 'setup' ? renderSetup() : (S.game ? renderPlay() : renderSetup());
+  else if (S.tab === 'statistik') h = renderStats();
+  else if (S.tab === 'diagnose') h = renderDiag();
+  else if (S.tab === 'einstellungen') h = renderSettings();
+  else h = renderHelp();
+  $('#panel').innerHTML = h;
+  if (S.tab === 'diagnose') { renderDiagDets(); renderDiagLog(); updateVState(); }
+  if (aid) { const el = document.getElementById(aid); if (el) { el.focus(); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
+}
+function renderAll() { renderHeader(); renderPanel(); renderSimPanel(); renderSrcBar(); }
+
+/* ---------- Ereignisse ---------- */
+function openEdit(ti, di, mode) {
+  const g = S.game, leg = C.curLeg(g);
+  const existing = mode === 'edit' ? leg.turns[ti].darts[di] : null;
+  let mult = existing && existing.mult ? existing.mult : 1;
+  const commit = (seg, m) => { const nd = C.mkDart(seg, m, { src: 'manual' }); closeModal(); applyDartEdit(ti, di, nd, mode); };
+  let nums = ''; for (let i = 1; i <= 20; i++) nums += '<button class="btn num" data-n="' + i + '">' + i + '</button>';
+  modal('<h3>' + (mode === 'edit' ? 'Dart korrigieren' : 'Dart nachtragen') + (existing ? ' <span class="muted small">(erkannt: ' + esc(existing.label) + ')</span>' : '') + '</h3><div class="multrow"><button class="btn" data-m="1">Single</button><button class="btn" data-m="2">Double</button><button class="btn" data-m="3">Triple</button></div><div class="numpad">' + nums + '</div><div class="row wrap mt"><button class="btn" data-sp="25">25 (Outer Bull)</button><button class="btn" data-sp="50">Bullseye (50)</button><button class="btn" data-sp="0">Fehlwurf (0)</button></div><div class="row end mt">' + (mode === 'edit' ? '<button class="btn danger" data-del>Dart löschen</button>' : '') + '<button class="btn ghost" data-close>Abbrechen</button></div>', m => {
+    const mark = () => $$('[data-m]', m).forEach(b => b.classList.toggle('primary', +b.dataset.m === mult)); mark();
+    $$('[data-m]', m).forEach(b => b.onclick = () => { mult = +b.dataset.m; mark(); });
+    $$('[data-n]', m).forEach(b => b.onclick = () => commit(+b.dataset.n, mult));
+    $$('[data-sp]', m).forEach(b => b.onclick = () => { const v = +b.dataset.sp; if (v === 25) commit(25, 1); else if (v === 50) commit(25, 2); else commit(0, 0); });
+    const del = $('[data-del]', m); if (del) del.onclick = () => { closeModal(); applyDartEdit(ti, di, null, 'edit'); };
+  });
+}
+ACT.zen = () => { S.zen = !S.zen; renderAll(); };
+ACT.fs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { toast('Vollbild nicht möglich', 'warn'); } };
+ACT.tab = d => { S.tab = d.t; renderAll(); };
+ACT.camStart = () => { const sel = $('#devSel'); startCamera(sel && sel.value || undefined); };
+ACT.simStart = () => startSim();
+ACT.srcStop = () => { stopSource(); renderAll(); };
+ACT.lockExp = () => lockExposure();
+ACT.vidToggle = () => { V.video.paused ? V.video.play() : V.video.pause(); };
+ACT.vidRestart = () => { V.video.currentTime = 0; V.video.play(); VC.reset(); };
+ACT.calToggle = () => { S.calMode = !S.calMode; if (!S.calMode && S.calPts.length === 4) log('info', 'Kalibrierung', 'Kalibrierung gesetzt', { punkte: S.calPts.map(p => p.map(v => Math.round(v))) }); renderAll(); };
+ACT.calSel = d => { S.calSel = +d.i; renderCalPanel(); };
+ACT.calNudge = d => { const n = S.calPts.length; if (!n) return; const i = S.calSel != null && S.calSel < n ? S.calSel : n - 1; const k = V.canvas ? V.W / V.canvas.getBoundingClientRect().width : 1; S.calPts[i] = [S.calPts[i][0] + (+d.dx) * 0.6 * k, S.calPts[i][1] + (+d.dy) * 0.6 * k]; onCalChange(); };
+ACT.calReset = () => { S.calPts = []; S.calMode = true; recomputeCal(); saveCal(); VC.reset(); renderAll(); };
+ACT.calSim = () => { S.calPts = SIM.calibPoints(); S.calMode = false; onCalChange(); log('info', 'Kalibrierung', 'Simulator automatisch kalibriert'); renderAll(); };
+ACT.refCapture = () => { VC.captureRef(); renderCalPanel(); };
+ACT.pickProfile = d => {
+  const pr = S.profiles.find(p => p.id === d.id); if (!pr) return;
+  const i = S.players.findIndex(p => nkey(p.name) === nkey(pr.name));
+  if (i >= 0) S.players.splice(i, 1);
+  else if (S.players.length < 6) S.players.push({ name: pr.name, pid: pr.id });
+  else { toast('Maximal 6 Spieler', 'warn'); return; }
+  saveSetup(); renderAll();
+};
+ACT.newPlayer = () => {
+  const inp = $('#newName'); const n = inp ? inp.value.trim().replace(/\s+/g, ' ') : '';
+  if (!n) { toast('Bitte einen Namen eingeben', 'info'); return; }
+  const pr = ensureProfile(n);
+  if (!S.players.some(p => nkey(p.name) === nkey(pr.name))) { if (S.players.length >= 6) { toast('Maximal 6 Spieler – Profil angelegt, aber nicht ausgewählt', 'warn'); renderAll(); return; } S.players.push({ name: pr.name, pid: pr.id }); }
+  saveSetup(); renderAll();
+};
+ACT.plUp = d => { const i = +d.i; if (i > 0) { const t = S.players[i - 1]; S.players[i - 1] = S.players[i]; S.players[i] = t; saveSetup(); renderAll(); } };
+ACT.plDown = d => { const i = +d.i; if (i < S.players.length - 1) { const t = S.players[i + 1]; S.players[i + 1] = S.players[i]; S.players[i] = t; saveSetup(); renderAll(); } };
+ACT.plRemove = d => { S.players.splice(+d.i, 1); saveSetup(); renderAll(); };
+ACT.plShuffle = () => { for (let i = S.players.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = S.players[i]; S.players[i] = S.players[j]; S.players[j] = t; } saveSetup(); renderAll(); toast('Reihenfolge ausgelost – ' + S.players[0].name + ' beginnt', 'info'); };
+ACT.plClear = () => { S.players = []; saveSetup(); renderAll(); };
+ACT.startGame = () => { startGameFromSetup(); const p = $('#panel'); if (p) p.scrollTop = 0; window.scrollTo(0, 0); };
+ACT.profDetail = d => profileDetail(d.n);
+ACT.undoDart = () => undoDartAction();
+ACT.undoTurn = () => undoTurnAction();
+ACT.addDartManual = () => {
+  const g = S.game, leg = C.curLeg(g), ev = C.evalLeg(g, leg), last = leg.turns[leg.turns.length - 1];
+  if (last && !last.closed) { if (ev.open && ev.open.complete) { toast('Aufnahme ist voll – bitte einen Dart anklicken und korrigieren', 'info'); return; } openEdit(leg.turns.length - 1, 0, 'insert'); }
+  else openEdit(leg.turns.length, 0, 'insert');
+};
+ACT.missDart = () => manualMiss();
+ACT.nextPlayer = () => manualNext();
+ACT.editDart = d => { if (S.game) openEdit(+d.ti, +d.di, 'edit'); };
+ACT.endOpen = () => {
+  const g = S.game, done = g.legs.filter(l => l.done).length, cur = C.curLeg(g), has = cur.turns.length > 0;
+  modal('<h3>Spiel beenden &amp; speichern</h3><p>Abgeschlossene Legs: <b>' + done + '</b>. Das Spiel geht in Statistik und Historie ein.</p>' + (has ? '<label class="chk"><input type="checkbox" id="incCur"> Angefangenes Leg mitzählen (Darts und Punkte fließen in den Average ein)</label>' : '') + '<div class="row end mt"><button class="btn primary" id="endGo">Speichern &amp; beenden</button><button class="btn ghost" data-close>Abbrechen</button></div>', m => { $('#endGo', m).onclick = () => { const inc = $('#incCur', m) && $('#incCur', m).checked; closeModal(); endGameSave(!!inc); }; });
+};
+ACT.resetOpen = () => {
+  modal('<h3>Neues Spiel beginnen?</h3><p>' + (S.game || S.phase !== 'setup' ? 'Das laufende Spiel wird <b>abgebrochen und nicht gewertet</b>: weder Legs noch Statistik noch Historie.' : 'Die Einrichtung wird zurückgesetzt.') + ' Die Spielerprofile und die Historie bleiben erhalten.</p><div class="row wrap end mt"><button class="btn primary" id="rsKeep">Spieler &amp; Einstellungen behalten</button><button class="btn" id="rsNew">Spieler neu auswählen</button><button class="btn ghost" data-close>Abbrechen</button></div>', m => { $('#rsKeep', m).onclick = () => { closeModal(); resetGame(true); S.tab = 'spiel'; renderAll(); }; $('#rsNew', m).onclick = () => { closeModal(); resetGame(false); S.tab = 'spiel'; renderAll(); }; });
+};
+ACT.expJson = () => saveFile('dartcam-sicherung-' + C.localDay(Date.now()) + '.json', exportJSON(), 'application/json');
+ACT.expCsv = () => saveFile('dartcam-statistik-' + C.localDay(Date.now()) + '.csv', exportCSV(), 'text/csv');
+ACT.logJson = () => saveFile('dartcam-protokoll-' + C.localDay(Date.now()) + '.json', JSON.stringify(S.proto.map(e => ({ zeit: new Date(e.t).toISOString(), stufe: e.level, kategorie: e.cat, text: e.msg, daten: e.data })), null, 1), 'application/json');
+ACT.logJsonT = () => saveFile('dartcam-protokoll-bilder-' + C.localDay(Date.now()) + '.json', JSON.stringify(S.proto.map(e => ({ zeit: new Date(e.t).toISOString(), stufe: e.level, kategorie: e.cat, text: e.msg, daten: e.data, bild_jpeg_base64: e.thumb || undefined })), null, 1), 'application/json');
+ACT.logCsv = () => saveFile('dartcam-protokoll-' + C.localDay(Date.now()) + '.csv', toCSV([['Zeit', 'Stufe', 'Kategorie', 'Text', 'Daten']].concat(S.proto.map(e => [new Date(e.t).toISOString(), e.level, e.cat, e.msg, e.data ? JSON.stringify(e.data) : '']))), 'text/csv');
+ACT.setDefault = () => { Object.assign(SET, DEF); saveSettings(); rebuildP(); renderAll(); toast('Standardwerte gesetzt', 'ok'); };
+ACT.simColor = d => { SIM.auto = false; SIM.sel = +d.i; renderSimPanel(); };
+ACT.simRandom = () => SIM.randomThrow();
+ACT.simPull = () => SIM.pull();
+ACT.simHand = () => SIM.disturb();
+ACT.saveSelf = async () => {
+  for (const u of ['DartCam.html', location.href.split('#')[0]]) {
+    try { const r = await fetch(u); if (r.ok) { const t = await r.text(); if (/DartCam/.test(t) && t.length > 50000) { await saveFile('DartCam.html', t, 'text/html'); return; } } } catch (e) { }
+  }
+  toast('Die Datei konnte aus dieser Ansicht nicht gelesen werden – bitte die DartCam.html aus dem Chat herunterladen.', 'warn', 7000);
+};
+
+document.addEventListener('click', e => {
+  const cl = e.target.closest('[data-close]'); if (cl) { closeModal(); return; }
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if (f) f(b.dataset, e);
+});
+document.addEventListener('keydown', e => { if (e.target && e.target.id === 'newName' && e.key === 'Enter') { e.preventDefault(); ACT.newPlayer(); } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.set) {
+    const key = t.dataset.set; let v = t.type === 'checkbox' ? t.checked : (t.dataset.type === 'int' ? parseInt(t.value, 10) : parseFloat(t.value));
+    if (t.tagName === 'INPUT' && t.type === 'range') { SET[key] = v; const sv = $('#sv_' + key); if (sv) sv.textContent = String(Math.round(v * 1000) / 1000).replace('.', ',') + (sv.dataset.u || ''); saveSettings(); rebuildP(); }
+  }
+  if (t.dataset.sim) {
+    const k = t.dataset.sim; if (k === 'sigma') SIM.sigma = +t.value || 0; else if (k === 'light') SIM.light = +t.value;
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'vidFile' && t.files[0]) { startVideoFile(t.files[0]); return; }
+  if (t.id === 'devSel') { startCamera(t.value || undefined); return; }
+  if (t.id === 'pf') { protoFilter = t.value; renderDiagLog(); return; }
+  if (t.dataset.cfg) { const k = t.dataset.cfg; S.cfg[k] = t.dataset.type === 'int' ? parseInt(t.value, 10) : t.value; saveSetup(); return; }
+  if (t.dataset.actChange === 'vidRate') { V.video.playbackRate = +t.value; return; }
+  if (t.dataset.sim) { const k = t.dataset.sim; if (k === 'auto') { SIM.auto = t.checked; renderSimPanel(); } else if (k === 'noise') SIM.noise = t.checked; else if (k === 'target') SIM.target = t.value; return; }
+  if (t.dataset.set) {
+    const key = t.dataset.set; const v = t.type === 'checkbox' ? t.checked : (t.dataset.type === 'int' ? parseInt(t.value, 10) : parseFloat(t.value));
+    SET[key] = v; saveSettings();
+    if (key === 'rot' || key === 'mirror' || key === 'procW') { const all = calStore(); delete all[S.src.kind]; store.set(KEY.cal, all); S.calPts = []; S.calDirty = false; V.canvas.width = 2; recomputeCal(); VC.reset(); log('info', 'Kamera', 'Bildeinstellung geändert (' + key + ') – Kalibrierung neu nötig'); toast('Bildeinstellung geändert – bitte neu kalibrieren', 'info'); }
+    if (key === 'rctx') { recomputeCal(); }
+    renderAll();
+  }
+});
+
+/* ===== Teil 2b: Handy-Kamera per WebRTC (Kopplung ohne Server über QR-Code oder Text) =====
+   Rollen: "Spielen" (Tablet/Laptop, empfängt das Bild, wertet es lokal aus)
+           "Kamera"  (Handy, sendet nur das Kamerabild)
+   Das Video läuft direkt von Handy zu Tablet im selben Netzwerk, es gibt keinen Server dazwischen. */
+const VIDEO_MIN_KBPS = 2500, VIDEO_START_KBPS = 4000, VIDEO_MAX_KBPS = 8000;
+const LINK = { pc: null, dc: null, stream: null, scanStop: null, scanStream: null, ui: 'idle', msg: '', lost: false, warnT: null, role: 'play', cam: null, info: null, code: '' };
+
+/* ---------- Code-Format: komprimierte, schlanke SDP als base64url ---------- */
+const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = str => { str = str.replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const s = atob(str), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+function slimSdp(sdp) {
+  const lines = sdp.split(/\r\n|\n/).filter(Boolean);
+  const keep = lines.filter(l => {
+    if (!l.startsWith('a=candidate:')) return true;
+    const p = l.split(' '); return (p[2] || '').toLowerCase() === 'udp' && (p[4] || '').indexOf(':') < 0 && p[7] === 'host';
+  });
+  const anyCand = keep.some(l => l.startsWith('a=candidate:'));
+  return (anyCand ? keep : lines).join('\r\n') + '\r\n';
+}
+async function encodeDesc(desc) {
+  return 'DC2' + (desc.type === 'offer' ? 'O' : 'A') + '.' + b64e(SDPPACK.pack(slimSdp(desc.sdp)));
+}
+async function decodeDesc(code, want) {
+  const m = /DC2([OA])\.([A-Za-z0-9_-]+)/.exec(String(code || '').replace(/\s+/g, ''));
+  if (!m) throw new Error('Das ist kein DartCam-Kopplungscode.');
+  const type = m[1] === 'O' ? 'offer' : 'answer';
+  if (want && type !== want) throw new Error(type === 'offer' ? 'Das ist der Code des Tablets – hier wird der Code vom Handy gebraucht.' : 'Das ist der Code des Handys – hier wird der Code vom Tablet gebraucht.');
+  let sdp; try { sdp = SDPPACK.unpack(b64d(m[2])); } catch (e) { throw new Error('Der Code ist unvollständig oder beschädigt.'); }
+  return { type, sdp };
+}
+function newPC() { return new RTCPeerConnection({ iceServers: [], bundlePolicy: 'max-bundle' }); }
+function preferVP8(tr, send) {
+  try {
+    const caps = (send ? RTCRtpSender : RTCRtpReceiver).getCapabilities('video');
+    const vp8 = caps.codecs.filter(c => c.mimeType === 'video/VP8');
+    if (vp8.length) tr.setCodecPreferences(vp8);
+  } catch (e) { }
+}
+function gathered(pc, ms) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const t = setTimeout(res, ms || 3000);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
+  });
+}
+function linkClose() {
+  clearTimeout(LINK.warnT); LINK.lost = false;
+  if (LINK.scanStop) { try { LINK.scanStop(); } catch (e) { } LINK.scanStop = null; }
+  if (LINK.scanStream) { LINK.scanStream.getTracks().forEach(t => t.stop()); LINK.scanStream = null; }
+  const pc = LINK.pc, dc = LINK.dc; LINK.pc = null; LINK.dc = null; LINK.stream = null;
+  try { dc && dc.close(); } catch (e) { } try { pc && pc.close(); } catch (e) { }
+}
+/* QR-Scanner über die Barcode-Erkennung des Browsers (Chrome auf Android) */
+function scanSupported() { return 'BarcodeDetector' in window; }
+function scanQR(video, onCode) {
+  if (!scanSupported()) return null;
+  let on = true, det;
+  try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { return null; }
+  (async function loop() {
+    while (on) {
+      try { if (video.readyState >= 2) { const r = await det.detect(video); const hit = r.find(b => /DC2[OA]\./.test(b.rawValue || '')); if (hit) { on = false; onCode(hit.rawValue); return; } } } catch (e) { }
+      await new Promise(r => setTimeout(r, 180));
+    }
+  })();
+  return () => { on = false; };
+}
+
+/* ---------- Befehle über den Datenkanal (Tablet → Handy und zurück) ---------- */
+async function lockTrack(tr) {
+  if (!tr || !tr.getCapabilities) return { ok: [], err: 'Keine echte Kamera' };
+  const caps = tr.getCapabilities(), adv = {}, ok = [];
+  if (caps.exposureMode && caps.exposureMode.includes('manual')) { adv.exposureMode = 'manual'; ok.push('Belichtung'); }
+  if (caps.focusMode && caps.focusMode.includes('manual')) { adv.focusMode = 'manual'; ok.push('Fokus'); }
+  if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual')) { adv.whiteBalanceMode = 'manual'; ok.push('Weißabgleich'); }
+  if (!ok.length) return { ok, err: 'Die Kamera lässt keine Sperre über den Browser zu' };
+  try { await tr.applyConstraints({ advanced: [adv] }); return { ok }; } catch (e) { return { ok: [], err: e.message }; }
+}
+function dcSend(o) { try { if (LINK.dc && LINK.dc.readyState === 'open') { LINK.dc.send(JSON.stringify(o)); return true; } } catch (e) { } return false; }
+
+/* ---------- Tablet-Seite: Angebot erzeugen, Antwort annehmen, Bild als Quelle ---------- */
+async function linkCreateOffer() {
+  linkClose();
+  const pc = newPC(); LINK.pc = pc;
+  const tr = pc.addTransceiver('video', { direction: 'recvonly' }); preferVP8(tr, false);
+  const dc = pc.createDataChannel('ctl'); LINK.dc = dc;
+  dc.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.t === 'info') { LINK.info = m; }
+    if (m.t === 'lockres') { toast(m.ok && m.ok.length ? 'Auf dem Handy gesperrt: ' + m.ok.join(', ') : 'Sperre am Handy nicht möglich: ' + (m.err || ''), m.ok && m.ok.length ? 'ok' : 'warn', 6000); log('info', 'Kamera', 'Handy-Kamera Sperre: ' + (m.ok || []).join(', ') + (m.err ? ' – ' + m.err : '')); }
+  };
+  dc.onopen = () => dcSend({ t: 'hello' });
+  pc.ontrack = ev => { LINK.stream = ev.streams && ev.streams[0] || new MediaStream([ev.track]); linkMaybeStart(); };
+  pc.onconnectionstatechange = () => {
+    const s = pc.connectionState; if (LINK.pc !== pc) return;
+    if (s === 'connected') { LINK.lost = false; clearTimeout(LINK.warnT); linkMaybeStart(); updateNotice(); }
+    else if (s === 'disconnected') { clearTimeout(LINK.warnT); LINK.warnT = setTimeout(() => { if (LINK.pc === pc && pc.connectionState !== 'connected') linkLost(); }, 6000); }
+    else if (s === 'failed' || s === 'closed') linkLost();
+  };
+  const off = await pc.createOffer(); await pc.setLocalDescription(off); await gathered(pc, 3000);
+  LINK.code = await encodeDesc(pc.localDescription);
+  return LINK.code;
+}
+async function linkAcceptAnswer(code) {
+  const d = await decodeDesc(code, 'answer');
+  if (!LINK.pc) throw new Error('Kein offenes Angebot – bitte neu starten.');
+  await LINK.pc.setRemoteDescription(d);
+}
+function linkLost() {
+  if (S.src.kind !== 'remote' && LINK.ui !== 'connecting') return;
+  LINK.lost = true; log('warn', 'Kamera', 'Verbindung zur Handy-Kamera verloren'); updateNotice();
+  if (LINK.ui === 'connecting') { LINK.ui = 'error'; LINK.msg = 'Die Verbindung kam nicht zustande. Sind Handy und Tablet im selben WLAN (kein Gast-WLAN mit „Geräteisolierung“)? Oder das Handy als Hotspot nutzen und das Tablet damit verbinden.'; renderPair(); }
+}
+async function linkMaybeStart() {
+  const pc = LINK.pc; if (!pc || !LINK.stream || pc.connectionState !== 'connected' || (S.src.kind === 'remote' && V.video.srcObject === LINK.stream)) return;
+  await startRemote(LINK.stream);
+  closePair(true); toast('Handy-Kamera verbunden', 'ok');
+}
+async function startRemote(st) {
+  S.src = { kind: 'none', active: false }; stopSource(); V.camErr = null;
+  V.stream = null; V.video.srcObject = st; V.video.loop = false;
+  try { await V.video.play(); } catch (e) { }
+  S.src = { kind: 'remote', active: true, label: 'Handy-Kamera' };
+  log('info', 'Kamera', 'Handy-Kamera verbunden');
+  VC.reset(); startLoop(); renderAll();
+}
+function updateNotice() {
+  const n = $('#linkNotice'); if (!n || LINK.role === 'cam') return;
+  if (LINK.lost && S.src.kind === 'remote') { n.innerHTML = '<b>Verbindung zur Handy-Kamera verloren.</b> Das Spiel bleibt erhalten, Kalibrierung und Referenz bleiben gespeichert. <button class="btn small primary" data-act="pairOpen">Neu koppeln</button>'; n.style.display = 'block'; }
+  else n.style.display = 'none';
+}
+
+/* ---------- Handy-Seite: Kamera/Testbild senden ---------- */
+async function camStartSource(kind, res) {
+  camStopSource();
+  const C0 = LINK.cam = { kind, stream: null, preview: null, timer: null };
+  if (kind === 'sim') {
+    SIM.init(); const cv = document.createElement('canvas'); cv.width = 960; cv.height = 540; const cx = cv.getContext('2d');
+    C0.timer = setInterval(() => SIM.draw(cx, 960, 540), 33); SIM.draw(cx, 960, 540);
+    C0.stream = cv.captureStream(30);
+  } else {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Kamerazugriff nicht möglich. Diese Seite muss über HTTPS geöffnet werden (siehe Anleitung).');
+    const hi = res === '1080';
+    C0.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: hi ? 1920 : 1280 }, height: { ideal: hi ? 1080 : 720 }, frameRate: { ideal: 30 } }, audio: false });
+  }
+  try { C0.stream.getVideoTracks()[0].contentHint = 'detail'; } catch (e) { }
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { });
+}
+function camStopSource() {
+  const c = LINK.cam; if (!c) return;
+  clearInterval(c.timer); if (c.stream) c.stream.getTracks().forEach(t => t.stop()); LINK.cam = null;
+}
+async function camAcceptOffer(code) {
+  const d = await decodeDesc(code, 'offer');
+  if (!LINK.cam || !LINK.cam.stream) throw new Error('Zuerst die Kamera starten.');
+  const track = LINK.cam.stream.getVideoTracks()[0];
+  // Das Handy sendet: hohe Mindest-Bitrate, damit feine Details (Dartspitzen) im Videostrom erhalten bleiben
+  d.sdp = d.sdp.replace('a=rtpmap:96 VP8/90000\r\n', 'a=rtpmap:96 VP8/90000\r\na=fmtp:96 x-google-min-bitrate=' + VIDEO_MIN_KBPS + ';x-google-start-bitrate=' + VIDEO_START_KBPS + ';x-google-max-bitrate=' + VIDEO_MAX_KBPS + '\r\n');
+  const pc = newPC(); LINK.pc = pc;
+  pc.ondatachannel = ev => {
+    const dc = ev.channel; LINK.dc = dc;
+    dc.onmessage = async m => { let o; try { o = JSON.parse(m.data); } catch (e) { return; }
+      if (o.t === 'lock') { const r = await lockTrack(track); dcSend({ t: 'lockres', ok: r.ok, err: r.err }); }
+    };
+    dc.onopen = () => { const s = track.getSettings ? track.getSettings() : {}; dcSend({ t: 'info', w: s.width, h: s.height, fps: s.frameRate, label: track.label }); };
+  };
+  pc.onconnectionstatechange = () => {
+    if (LINK.pc !== pc) return; const s = pc.connectionState;
+    if (s === 'connected') { LINK.ui = 'connected'; camRoleRender(); }
+    else if (s === 'failed' || s === 'closed' || s === 'disconnected') { if (LINK.ui === 'connected' || LINK.ui === 'answer') { LINK.ui = 'lost'; camRoleRender(); } }
+  };
+  await pc.setRemoteDescription(d);
+  const tr = pc.getTransceivers()[0];
+  tr.direction = 'sendonly'; preferVP8(tr, true);
+  await tr.sender.replaceTrack(track);
+  const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); await gathered(pc, 3000);
+  try {
+    const p = tr.sender.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = 8e6; p.degradationPreference = 'maintain-resolution';
+    await tr.sender.setParameters(p);
+  } catch (e) { }
+  LINK.code = await encodeDesc(pc.localDescription);
+  return LINK.code;
+}
+
+/* ---------- Oberfläche: gemeinsame Bausteine ---------- */
+function codeBox(code, label) {
+  return '<details class="codebox"><summary>' + label + '</summary><textarea readonly rows="4" id="codeOut" class="mono">' + esc(code || '') + '</textarea><div class="row mt"><button class="btn small" data-act="codeCopy">Code kopieren</button><span class="muted small">' + (code ? code.length + ' Zeichen' : '') + '</span></div></details>';
+}
+ACT.codeCopy = async () => { const t = $('#codeOut'); if (!t) return; try { await navigator.clipboard.writeText(t.value); toast('Code kopiert', 'ok'); } catch (e) { t.select(); try { document.execCommand('copy'); toast('Code kopiert', 'ok'); } catch (e2) { toast('Bitte den Text von Hand markieren und kopieren', 'warn'); } } };
+function pasteBox(btnAct, label) {
+  return '<details class="codebox"><summary>' + label + '</summary><textarea rows="3" id="codeIn" class="mono" placeholder="Code hier einfügen (beginnt mit DC2…)"></textarea><div class="row mt"><button class="btn small primary" data-act="' + btnAct + '">Übernehmen</button></div></details>';
+}
+async function pasteVideoFrom(v, stream) { v.srcObject = stream; v.muted = true; v.playsInline = true; try { await v.play(); } catch (e) { } }
+
+/* ---------- Tablet: Kopplungsdialog ---------- */
+function pageUrl() { return location.href.split('#')[0] + '#kamera'; }
+async function pairOpen() {
+  LINK.ui = 'prep'; LINK.msg = ''; renderPair();
+  // Kamerafreigabe des Tablets: nötig zum Scannen und sorgt dafür, dass Chrome echte lokale Adressen verwendet
+  try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) LINK.scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); } catch (e) { }
+  try { await linkCreateOffer(); LINK.ui = 'offer'; } catch (e) { LINK.ui = 'error'; LINK.msg = 'Kopplung konnte nicht gestartet werden: ' + e.message; }
+  renderPair();
+}
+function closePair(keepLink) {
+  const el = $('#pair'); if (el) el.remove();
+  if (LINK.scanStop) { LINK.scanStop(); LINK.scanStop = null; }
+  if (LINK.scanStream) { LINK.scanStream.getTracks().forEach(t => t.stop()); LINK.scanStream = null; }
+  if (!keepLink && S.src.kind !== 'remote') linkClose();
+  LINK.ui = 'idle';
+}
+function renderPair() {
+  let el = $('#pair'); if (!el) { el = document.createElement('div'); el.id = 'pair'; document.body.appendChild(el); }
+  const st = LINK.ui, https = /^https:/.test(location.protocol) || location.hostname === 'localhost';
+  const stepCls = n => 'pstep' + ((st === 'offer' && n <= 2) || (st === 'scan' && n === 3) || (st === 'connecting' && n === 3) ? ' on' : '');
+  let left = '<ol class="psteps">' +
+    '<li class="' + stepCls(1) + '"><b>Handy:</b> diese Seite öffnen und <i>„Dieses Gerät ist die Kamera“</i> wählen.<div class="mono small mt">' + esc(pageUrl()) + '</div>' +
+    (https ? '' : '<div class="note warn">Diese Seite läuft nicht über HTTPS. Auf dem Handy funktioniert die Kamera nur über eine HTTPS-Adresse (siehe „Anleitung“).</div>') + '</li>' +
+    '<li class="' + stepCls(2) + '"><b>Handy:</b> „Kamera starten“, dann „Tablet-Code scannen“ und das Handy vor den QR-Code halten.</li>' +
+    '<li class="' + stepCls(3) + '"><b>Tablet:</b> Das Handy zeigt jetzt seinen Antwort-Code. Hier auf „Antwort scannen“ tippen und die Tablet-Kamera davor halten.</li></ol>';
+  let right = '';
+  if (st === 'prep') right = '<div class="pairmsg">Bereite die Kopplung vor …<br><span class="muted small">Wenn der Browser nach der Kamera fragt: erlauben (wird zum Scannen gebraucht).</span></div>';
+  else if (st === 'offer') right = '<canvas id="qrOffer" class="qrc"></canvas><div class="row mt wrap center"><button class="btn primary big" data-act="pairToScan">Weiter: Antwort scannen</button></div>' + pasteBox('pairPaste', 'Ohne Scan: Antwort-Code einfügen') + codeBox(LINK.code, 'Ohne Scan: Code kopieren');
+  else if (st === 'scan') right = (!LINK.scanStream ? '<div class="note warn">Die Kamera des Tablets ist nicht freigegeben – bitte den Code unten einfügen.</div>' : scanSupported() ? '<video id="pairVideo" class="scanv" playsinline muted></video><div class="muted small center mt">Tablet-Kamera auf den QR-Code des Handys halten</div>' : '<div class="note warn">Dieser Browser kann keine QR-Codes lesen – bitte den Code unten einfügen.</div>') + '<div class="row mt wrap center"><button class="btn" data-act="pairToOffer">Zurück zum Tablet-Code</button></div>' + pasteBox('pairPaste', 'Ohne Scan: Antwort-Code einfügen');
+  else if (st === 'connecting') right = '<div class="pairmsg">Verbinde mit dem Handy …</div>';
+  else if (st === 'error') right = '<div class="note bad">' + esc(LINK.msg) + '</div><div class="row mt wrap center"><button class="btn primary" data-act="pairOpen">Nochmal von vorn</button></div>';
+  el.innerHTML = '<div class="pairbox"><div class="pairhead"><h2>Handy als Kamera koppeln</h2><button class="btn" data-act="pairClose">Abbrechen</button></div><div class="pairgrid"><div class="pairleft">' + left + '<p class="muted small">Das Video geht direkt vom Handy ans Tablet (gleiches WLAN), es wird nichts ins Internet hochgeladen.</p></div><div class="pairright">' + right + '</div></div></div>';
+  if (st === 'offer' && $('#qrOffer')) { try { const px = Math.min(520, Math.floor(Math.min(innerHeight * 0.62, innerWidth * 0.8))); LINK.qrv = QR.draw($('#qrOffer'), LINK.code, px).version; } catch (e) { $('#qrOffer').replaceWith(Object.assign(document.createElement('div'), { className: 'note warn', textContent: 'Der QR-Code konnte nicht erzeugt werden – bitte den Text-Code verwenden.' })); } }
+  if (st === 'scan' && $('#pairVideo') && LINK.scanStream) { const v = $('#pairVideo'); pasteVideoFrom(v, LINK.scanStream); LINK.scanStop = scanQR(v, onAnswerCode); }
+}
+async function onAnswerCode(code) { LINK.scanStop = null; await acceptAnswerCode(code); }
+async function acceptAnswerCode(code) {
+  try { LINK.ui = 'connecting'; renderPair(); await linkAcceptAnswer(code);
+    setTimeout(() => { if (LINK.ui === 'connecting' && LINK.pc && LINK.pc.connectionState !== 'connected') { LINK.ui = 'error'; LINK.msg = 'Die Verbindung kam nicht zustande. Sind Handy und Tablet im selben WLAN (kein Gast-WLAN mit „Geräteisolierung“)? Alternativ das Handy als Hotspot nutzen und das Tablet damit verbinden.'; renderPair(); } }, 20000);
+  } catch (e) { LINK.ui = 'scan'; renderPair(); toast(e.message || 'Code nicht lesbar', 'warn', 6000); }
+}
+ACT.pairOpen = () => pairOpen();
+ACT.pairClose = () => closePair(false);
+ACT.pairToScan = () => { LINK.ui = 'scan'; renderPair(); };
+ACT.pairToOffer = () => { if (LINK.scanStop) { LINK.scanStop(); LINK.scanStop = null; } LINK.ui = 'offer'; renderPair(); };
+ACT.pairPaste = () => { const t = $('#codeIn'); if (t && t.value.trim()) { if (LINK.scanStop) { LINK.scanStop(); LINK.scanStop = null; } acceptAnswerCode(t.value); } };
+ACT.camRole = () => { if (S.game && !confirm('Es läuft ein Spiel. Dieses Gerät wirklich zur Handy-Kamera machen? (Das Spiel bleibt gespeichert.)')) return; location.hash = '#kamera'; location.reload(); };
+
+/* ---------- Handy: Kamera-Rolle ---------- */
+function camRoleOpen() {
+  LINK.role = 'cam'; LINK.ui = 'start';
+  document.body.classList.add('camrole');
+  ['header.top', '#notice', '#linkNotice', '#main'].forEach(s => { const e = $(s); if (e) e.style.display = 'none'; });
+  camRoleRender();
+}
+function camRoleRender() {
+  const el = $('#camRole'); if (!el) return; el.style.display = 'block';
+  const st = LINK.ui, hasCam = !!(LINK.cam && LINK.cam.stream);
+  let h = '<div class="crbox"><div class="brand"><i></i>DartCam · Handy als Kamera</div>';
+  if (LINK.msg) h += '<div class="note bad">' + esc(LINK.msg) + '</div>';
+  if (st === 'start') {
+    h += '<p>Dieses Gerät filmt nur die Scheibe. Das Bild geht direkt an das Tablet, ausgewertet wird dort.</p>' +
+      '<div class="row wrap mt"><label>Auflösung <select id="camRes"><option value="720">1280×720 (empfohlen)</option><option value="1080">1920×1080</option></select></label></div>' +
+      '<div class="row wrap mt"><button class="btn primary big" data-act="camGo">Kamera starten</button><button class="btn" data-act="camGoSim">Testbild senden (ohne Kamera)</button></div>' +
+      '<p class="muted small mt">Das Handy später fest montieren: Querformat, direkt vor der Scheibe, Bildschirm darf an bleiben. Abschalten der Display-Automatik hilft.</p>' +
+      '<p class="mt"><button class="btn small ghost" data-act="camBack">← Zurück zur Spiel-Ansicht</button></p>';
+  } else if (st === 'ready' || st === 'scanning') {
+    h += '<video id="camPrev" class="scanv" playsinline muted></video>' +
+      '<div class="row wrap mt"><button class="btn primary big" data-act="camScan"' + (scanSupported() ? '' : ' disabled') + '>Tablet-Code scannen</button><button class="btn" data-act="camStop">Kamera aus</button></div>' +
+      (st === 'scanning' ? '<p class="note ok">Handy so halten, dass der QR-Code des Tablets im Bild ist …</p>' : '') +
+      (scanSupported() ? '' : '<div class="note warn">Dieser Browser kann keine QR-Codes lesen – bitte den Code unten einfügen.</div>') +
+      pasteBox('camPaste', 'Ohne Scan: Tablet-Code einfügen');
+  } else if (st === 'answer') {
+    h += '<p><b>Jetzt am Tablet:</b> „Weiter: Antwort scannen“ tippen und die Tablet-Kamera auf diesen Code halten.</p><canvas id="qrAns" class="qrc"></canvas><p class="muted small center">Warte auf das Tablet …</p>' + codeBox(LINK.code, 'Ohne Scan: Code kopieren') + '<div class="row mt"><button class="btn" data-act="camRetry">Zurück</button></div>';
+  } else if (st === 'connected') {
+    h += '<div class="note ok"><b>Verbunden mit dem Tablet.</b> Handy jetzt auf die Scheibe ausrichten und fest montieren.</div><video id="camPrev" class="scanv" playsinline muted></video>' +
+      '<div class="row wrap mt"><button class="btn" data-act="camLock">Belichtung sperren</button><button class="btn ghost" data-act="camRetry">Neu koppeln</button></div><p class="muted small" id="camInfo"></p>';
+  } else if (st === 'lost') {
+    h += '<div class="note bad"><b>Verbindung zum Tablet verloren.</b> Bitte neu koppeln – am Tablet steht dann „Neu koppeln“.</div><div class="row mt"><button class="btn primary" data-act="camRetry">Neu koppeln</button></div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+  const pv = $('#camPrev'); if (pv && hasCam) pasteVideoFrom(pv, LINK.cam.stream);
+  if (st === 'answer' && $('#qrAns')) { try { QR.draw($('#qrAns'), LINK.code, Math.min(520, Math.floor(Math.min(innerHeight * 0.6, innerWidth * 0.86)))); } catch (e) { } }
+  if (st === 'connected') { const i = $('#camInfo'); if (i && LINK.cam) { const s = LINK.cam.stream.getVideoTracks()[0].getSettings ? LINK.cam.stream.getVideoTracks()[0].getSettings() : {}; i.textContent = (s.width || '?') + '×' + (s.height || '?') + ' · ' + Math.round(s.frameRate || 0) + ' fps'; } }
+}
+async function camGo(kind) {
+  LINK.msg = '';
+  try { const sel = $('#camRes'); await camStartSource(kind, sel ? sel.value : '720'); LINK.ui = 'ready'; }
+  catch (e) { LINK.msg = e && e.name === 'NotAllowedError' ? 'Kamerazugriff wurde nicht erlaubt. In Chrome: Schloss-Symbol in der Adressleiste → Kamera erlauben.' : (e.message || 'Kamera konnte nicht gestartet werden'); LINK.ui = 'start'; }
+  camRoleRender();
+}
+async function camGotCode(code) {
+  if (LINK.scanStop) { LINK.scanStop(); LINK.scanStop = null; }
+  try { LINK.msg = ''; await camAcceptOffer(code); LINK.ui = 'answer'; }
+  catch (e) { LINK.msg = e.message || 'Code nicht lesbar'; LINK.ui = 'ready'; }
+  camRoleRender();
+}
+ACT.camGo = () => camGo('camera');
+ACT.camGoSim = () => camGo('sim');
+ACT.camScan = () => { LINK.ui = 'scanning'; camRoleRender(); const v = $('#camPrev'); if (v) LINK.scanStop = scanQR(v, camGotCode); };
+ACT.camPaste = () => { const t = $('#codeIn'); if (t && t.value.trim()) camGotCode(t.value); };
+ACT.camStop = () => { camStopSource(); linkClose(); LINK.ui = 'start'; camRoleRender(); };
+ACT.camRetry = () => { const keep = LINK.cam && LINK.cam.stream; linkClose(); LINK.ui = keep ? 'ready' : 'start'; camRoleRender(); };
+ACT.camLock = async () => { const tr = LINK.cam && LINK.cam.stream && LINK.cam.stream.getVideoTracks()[0]; const r = await lockTrack(tr); toast(r.ok.length ? 'Gesperrt: ' + r.ok.join(', ') : 'Nicht möglich: ' + (r.err || ''), r.ok.length ? 'ok' : 'warn', 5000); };
+ACT.camBack = () => { history.replaceState(null, '', location.href.split('#')[0]); location.reload(); };
+
+/* ===== Teil 5: Start ===== */
+function cameraBlocked() {
+  try { const pp = document.permissionsPolicy || document.featurePolicy; if (pp && pp.allowsFeature) return !pp.allowsFeature('camera'); } catch (e) { }
+  return !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
+function init() {
+  window.__dart = { S, V, VC, SIM, C, FLOW, SET, LINK, QR };
+  if (location.hash === '#kamera') { camRoleOpen(); return; }
+  V.canvas = $('#view'); V.ctx = V.canvas.getContext('2d', { willReadFrequently: true });
+  bindCanvas();
+  if (cameraBlocked()) {
+    $('#notice').innerHTML = '<b>Vorschau-Modus:</b> In dieser Ansicht ist der Kamerazugriff gesperrt. Nutze den <b>Simulator</b> oder ein <b>Testvideo</b>. Für die echte Webcam die App als Datei öffnen – <button class="btn small primary" data-act="saveSelf">App als Datei speichern</button>';
+    $('#notice').style.display = 'block';
+  }
+  if (!storageOK) setTimeout(() => toast('Lokaler Speicher nicht verfügbar – Daten gelten nur für diese Sitzung', 'warn', 6000), 800);
+  renderAll();
+  setInterval(() => { if (S.tab === 'diagnose') updateVState(); }, 400);
+  document.addEventListener('visibilitychange', async () => { if (!document.hidden && navigator.wakeLock && S.src.active) { try { await navigator.wakeLock.request('screen'); } catch (e) { } } });
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { });
+  const run = store.get(KEY.run, null);
+  if (run && run.game) {
+    modal('<h3>Laufendes Spiel gefunden</h3><p>Ein nicht beendetes Spiel (' + esc(cfgText(run.cfg)) + ', ' + run.players.map(p => esc(p.name)).join(', ') + ') wurde gespeichert. Fortsetzen?</p><div class="row end"><button class="btn primary" id="rsm">Fortsetzen</button><button class="btn" id="dsc">Verwerfen (nichts gewertet)</button></div>', m => {
+      $('#rsm', m).onclick = () => { S.game = run.game; S.players = run.players.map(p => { const pr = ensureProfile(p.name); return { name: pr.name, pid: pr.id }; }); S.cfg = run.cfg; S.lastRound = run.lastRound || null; S.phase = 'play'; log('info', 'Spiel', 'Laufendes Spiel fortgesetzt'); closeModal(); renderAll(); };
+      $('#dsc', m).onclick = () => { store.set(KEY.run, null); log('info', 'Spiel', 'Gespeichertes laufendes Spiel verworfen'); closeModal(); };
+    });
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+})();
+</script>
+</body>
+</html>
