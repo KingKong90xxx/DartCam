@@ -230,7 +230,7 @@ main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 16:01</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 16:20</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -1339,7 +1339,7 @@ function ensureProfile(n, nick) {
   return p;
 }
 S.players.forEach(p => { const pr = profileByName(p.name); if (pr) p.pid = pr.id; });
-/* Anzeigename im Spiel: Künstlername, sonst der reguläre Name */
+/* Anzeigename im Spiel: Spitzname, sonst der reguläre Name */
 function nickOf(name) { const p = profileByName(name); return p && p.nick ? p.nick : ''; }
 function showName(name) { return nickOf(name) || String(name || '').trim(); }
 /* Profil umbenennen: Historie, Auswahl und laufende Daten ziehen mit, damit die Statistik erhalten bleibt */
@@ -2431,14 +2431,14 @@ function profileDetail(name) {
   h += '<div class="row wrap end mt"><button class="btn primary" data-close>Schließen</button></div>';
   modal(h, m => { const e = $('#pEdit', m); if (e) e.onclick = () => { closeModal(); profileEdit(pr); }; });
 }
-/* Profil bearbeiten: Name, Künstlername, Foto, Ausblenden, Löschen */
+/* Profil bearbeiten: Name, Spitzname, Foto, Ausblenden, Löschen */
 function profileEdit(pr) {
   if (typeof pr === 'string') pr = profileByName(pr);
   if (!pr) return;
   const inGame = !!(S.game && S.game.players.some(p => nkey(p.name) === nkey(pr.name)));
   let h = '<h3>Profil bearbeiten</h3><div class="profhead">' + (pr.photo ? '<img class="profimg" src="' + pr.photo + '" alt="Profilfoto">' : '<span class="profimg none" aria-hidden="true">' + esc(pr.name.slice(0, 1).toUpperCase()) + '</span>') +
     '<div><div class="row wrap"><button class="btn small primary" id="phCamBtn">Foto aufnehmen</button><button class="btn small" id="phPick">Aus Galerie wählen</button>' + (pr.photo ? '<button class="btn small ghost" id="phDel">Foto entfernen</button>' : '') + '</div><input type="file" id="phFile" accept="image/*" hidden><input type="file" id="phCam" accept="image/*" capture="user" hidden><div class="small muted mt">„Foto aufnehmen“ öffnet direkt die Kamera des Tablets.</div></div></div>';
-  h += '<div class="formgrid"><label>Name<input id="peName" type="text" maxlength="24" value="' + esc(pr.name) + '"' + (inGame ? ' disabled' : '') + '></label><label>Künstlername <span class="muted small">(wird im Spiel angezeigt)</span><input id="peNick" type="text" maxlength="24" value="' + esc(pr.nick || '') + '" placeholder="z. B. The Power"></label></div>';
+  h += '<div class="formgrid"><label>Name<input id="peName" type="text" maxlength="24" value="' + esc(pr.name) + '"' + (inGame ? ' disabled' : '') + '></label><label>Spitzname <span class="muted small">(wird im Spiel angezeigt)</span><input id="peNick" type="text" maxlength="24" value="' + esc(pr.nick || '') + '" placeholder="z. B. The Power"></label></div>';
   if (inGame) h += '<p class="small muted">Der Name lässt sich während eines laufenden Spiels mit diesem Spieler nicht ändern, Löschen ebenfalls nicht.</p>';
   h += '<div class="row wrap end mt"><button class="btn danger ghost" id="peDelete"' + (inGame ? ' disabled' : '') + '>Profil löschen</button><button class="btn ghost" id="peHide">' + (pr.hidden ? 'In der Auswahl wieder anzeigen' : 'In der Auswahl ausblenden') + '</button><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="peSave">Speichern</button></div>';
   modal(h, m => {
@@ -2462,7 +2462,7 @@ function profileEdit(pr) {
     $('#peHide', m).onclick = () => { pr.hidden = !pr.hidden; if (pr.hidden) S.players = S.players.filter(p => nkey(p.name) !== nkey(pr.name)); saveProfiles(); saveSetup(); closeModal(); renderAll(); };
     $('#peDelete', m).onclick = () => {
       if (inGame) return;
-      if (!confirm('Profil „' + pr.name + '“ wirklich löschen?\n\nDas Profil mit Foto und Künstlername wird entfernt. Bereits gespielte Spiele bleiben in der Historie erhalten, der Spieler erscheint aber nicht mehr in Auswahl und Rangliste.')) return;
+      if (!confirm('Profil „' + pr.name + '“ wirklich löschen?\n\nDas Profil mit Foto und Spitznamen wird entfernt. Bereits gespielte Spiele bleiben in der Historie erhalten, der Spieler erscheint aber nicht mehr in Auswahl und Rangliste.')) return;
       const nm = pr.name; deleteProfile(pr); log('info', 'Profil', 'Profil gelöscht: ' + nm); closeModal(); renderAll(); toast('Profil „' + nm + '“ gelöscht', 'info');
     };
   });
@@ -2486,13 +2486,13 @@ function playerStatsHTML(name) {
 function renderProfiles() {
   const aggAll = C.aggregateAllTime(S.history);
   const list = S.profiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
-  let h = '<section class="card"><h3>Neuen Spieler anlegen</h3><div class="row wrap newpl"><input id="pfName" type="text" maxlength="24" placeholder="Name" autocomplete="off" aria-label="Name" enterkeyhint="next"><input id="pfNick" type="text" maxlength="24" placeholder="Künstlername (optional)" autocomplete="off" aria-label="Künstlername" enterkeyhint="done"><button class="btn primary" data-act="pfCreate">+ Anlegen</button></div><p class="small muted">Im Spiel werden Profilfoto und Künstlername angezeigt. Ohne Künstlername steht dort der Name.</p></section>';
+  let h = '<section class="card"><h3>Neuen Spieler anlegen</h3><div class="row wrap newpl"><input id="pfName" type="text" maxlength="24" placeholder="Name" autocomplete="off" aria-label="Name" enterkeyhint="next"><input id="pfNick" type="text" maxlength="24" placeholder="Spitzname (optional)" autocomplete="off" aria-label="Spitzname" enterkeyhint="done"><button class="btn primary" data-act="pfCreate">+ Anlegen</button></div><p class="small muted">Im Spiel werden Profilfoto und Spitzname angezeigt. Ohne Spitznamen steht dort der Name.</p></section>';
   h += '<section class="card"><h3>Spielerprofile <span class="muted small">(' + list.length + ')</span></h3>';
   if (!list.length) h += '<p class="muted">Noch keine Profile angelegt.</p>';
   else h += '<div class="pfgrid">' + list.map(p => {
     const a = aggAll.find(x => nkey(x.name) === nkey(p.name));
     return '<div class="pfcard' + (p.hidden ? ' hid' : '') + '">' + (p.photo ? '<img class="pfimg" src="' + p.photo + '" alt="">' : '<span class="pfimg none" aria-hidden="true">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>') +
-      '<div class="pfbody"><b>' + esc(p.name) + '</b>' + (p.nick ? '<span class="pnick">„' + esc(p.nick) + '“</span>' : '<span class="muted small">kein Künstlername</span>') +
+      '<div class="pfbody"><b>' + esc(p.name) + '</b>' + (p.nick ? '<span class="pnick">„' + esc(p.nick) + '“</span>' : '<span class="muted small">kein Spitzname</span>') +
       '<span class="muted small">' + (a ? a.games + (a.games === 1 ? ' Spiel' : ' Spiele') + ' · Ø ' + fmt1(a.avg) : 'noch kein Spiel') + (p.hidden ? ' · ausgeblendet' : '') + '</span>' +
       '<div class="row wrap"><button class="btn small" data-act="profEdit" data-n="' + esc(p.name) + '">Bearbeiten</button>' + '<button class="btn small' + (S.pfSel && nkey(S.pfSel) === nkey(p.name) ? ' primary' : ' ghost') + '" data-act="pfShow" data-n="' + esc(p.name) + '">Statistik</button>' + '</div></div></div>';
   }).join('') + '</div>';
@@ -2576,7 +2576,7 @@ function renderHelp() {
     '<li>Die App läuft über deinen Link <b>https://kingkong90xxx.github.io/DartCam/</b>. Neue Versionen kommen automatisch – am Tablet die Seite neu laden und unten rechts den Stand prüfen.</li></ul>' +
     '<h3>Einmalig einrichten</h3><ol>' +
     '<li><b>Tablet:</b> Link in Chrome öffnen, über das Menü (⋮) <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b> wählen. Danach startet DartCam per Symbol vom Startbildschirm.</li>' +
-    '<li><b>Spieler anlegen:</b> Oben im Reiter <b>Profile</b> mit Name und Künstlername. Foto direkt mit der Kamera aufnehmen oder aus der Galerie wählen und zuschneiden. Profile lassen sich dort bearbeiten, ausblenden oder löschen.</li></ol>' +
+    '<li><b>Spieler anlegen:</b> Oben im Reiter <b>Profile</b> mit Name und Spitznamen. Foto direkt mit der Kamera aufnehmen oder aus der Galerie wählen und zuschneiden. Profile lassen sich dort bearbeiten, ausblenden oder löschen.</li></ol>' +
     '<h3>Handy als Kamera koppeln</h3><ol>' +
     '<li><b>Tablet:</b> Bei „Bildquelle“ auf <b>Handy-Kamera koppeln</b> tippen und den Kamerazugriff erlauben. Es erscheint ein QR-Code.</li>' +
     '<li><b>Handy:</b> Denselben Link öffnen, <b>„Dieses Gerät ist die Handy-Kamera“</b> wählen, <b>Kamera starten</b>, dann <b>Tablet-Code scannen</b> und das Handy vor den QR-Code des Tablets halten. Das Handy filmt immer mit 1920×1080 und 30 Bildern pro Sekunde.</li>' +
