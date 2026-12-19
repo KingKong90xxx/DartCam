@@ -229,7 +229,7 @@ main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:55</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:57</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -1553,7 +1553,9 @@ const CAL_TEXT = [
 ];
 function calStore() { return store.get(KEY.cal, {}); }
 function saveCal() {
-  if (S.calPts.length !== 4 || !S.src.active) return;
+  if (!S.src.active) return;
+  if (S.calPts.length === 0) { const all = calStore(); delete all[S.src.kind]; store.set(KEY.cal, all); return; }
+  if (S.calPts.length !== 4) return;
   const all = calStore(); all[S.src.kind] = { pts: S.calPts.map(p => [p[0] / V.W, p[1] / V.H]), ar: V.W / V.H };
   store.set(KEY.cal, all);
 }
@@ -1580,7 +1582,7 @@ function locApply(name) {
 }
 function locDelete(name) { const d = locStore(); d.list = d.list.filter(x => x.name !== name); if (d.cur === name) d.cur = null; locSave(d); }
 function recomputeCal() {
-  S.calOK = false; V.roi = null; V.calErr = null;
+  S.calOK = false; V.roi = null; V.calErr = null; V.cal = null; V.cam = null; V.ppm = 0; V.P = null;
   if (S.calPts.length !== 4) return;
   const cal = C.calibrate(S.calPts);
   if (!cal) { V.calErr = 'Die vier Punkte ergeben keine gültige Kalibrierung (liegen sie auf einer Linie?).'; return; }
@@ -2667,7 +2669,7 @@ ACT.vidRestart = () => { V.video.currentTime = 0; V.video.play(); VC.reset(); };
 ACT.calToggle = () => { S.calMode = !S.calMode; if (!S.calMode && S.calPts.length === 4) log('info', 'Kalibrierung', 'Kalibrierung gesetzt', { punkte: S.calPts.map(p => p.map(v => Math.round(v))) }); renderAll(); };
 ACT.calSel = d => { S.calSel = +d.i; renderCalPanel(); };
 ACT.calNudge = d => { const n = S.calPts.length; if (!n) return; const i = S.calSel != null && S.calSel < n ? S.calSel : n - 1; const k = V.canvas ? V.W / V.canvas.getBoundingClientRect().width : 1; S.calPts[i] = [S.calPts[i][0] + (+d.dx) * 0.6 * k, S.calPts[i][1] + (+d.dy) * 0.6 * k]; onCalChange(); };
-ACT.calReset = () => { S.calPts = []; S.calMode = true; recomputeCal(); saveCal(); VC.reset(); renderAll(); };
+ACT.calReset = () => { { const d = locStore(); if (d.cur) { d.cur = null; locSave(d); } } S.calPts = []; S.calMode = true; recomputeCal(); saveCal(); VC.reset(); renderAll(); };
 ACT.locSave = () => { const n = ($('#locName') || {}).value || ''; if (!n.trim()) { toast('Bitte einen Namen für den Standort eingeben.', 'warn'); return; } const r = locSaveCurrent(n); if (!r) { toast('Erst vollständig kalibrieren.', 'warn'); return; } toast(r === 'upd' ? 'Standort „' + n.trim() + '“ aktualisiert.' : 'Standort „' + n.trim() + '“ gespeichert.', 'ok'); renderCalPanel(); };
 ACT.locApply = () => { const n = ($('#locSel') || {}).value; const r = locApply(n); if (r === 'ar') toast('Dieser Standort wurde mit einem anderen Bildformat gespeichert – bitte neu kalibrieren.', 'warn'); else if (r === 'ok') { toast('Kalibrierung „' + n + '“ übernommen. Gitter prüfen, dann Referenzbild aufnehmen.', 'ok'); log('info', 'Kalibrierung', 'Standort übernommen', { standort: n }); } renderAll(); };
 ACT.locDel = () => { const n = ($('#locSel') || {}).value; if (!n || !confirm('Standort „' + n + '“ wirklich löschen?\n\nDie aktuelle Kalibrierung im Bild bleibt bestehen.')) return; locDelete(n); renderCalPanel(); };
