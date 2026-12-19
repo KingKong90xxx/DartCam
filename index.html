@@ -228,7 +228,7 @@ main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:40</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:47</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -2542,24 +2542,30 @@ function renderSettings() {
 function renderHelp() {
   const inFrame = window.self !== window.top;
   return '<section class="card help">' +
-    (inFrame ? '<div class="note warn"><b>Du siehst gerade die Vorschau-Version.</b> In dieser Ansicht blockiert der Browser den Kamerazugriff. Mit <b>Simulator</b> und <b>Testvideo</b> funktioniert alles andere. Für die echte Webcam: <button class="btn small primary" data-act="saveSelf">App als Datei speichern</button> und die Datei doppelklicken (öffnet in Chrome).</div>' : '') +
-    '<h3>Tablet mit Handy als Kamera (ohne Laptop)</h3><ol>' +
-    '<li><b>Einmalig – Seite auf HTTPS bereitstellen:</b> Die Datei <i>DartCam.html</i> in <i>index.html</i> umbenennen und bei einem kostenlosen Hoster hochladen (z. B. GitHub Pages, Netlify oder Cloudflare Pages). Du bekommst eine Adresse mit <b>https://</b>, die du auf Tablet und Handy öffnest. (Der Claude-Vorschau-Link taugt dafür nicht – dort ist die Kamera gesperrt.)</li>' +
-    '<li><b>Tablet:</b> Adresse in Chrome öffnen, bei „Bildquelle“ auf <b>Handy-Kamera koppeln</b> tippen und den Kamerazugriff erlauben. Es erscheint ein QR-Code.</li>' +
-    '<li><b>Handy:</b> dieselbe Adresse öffnen, <b>„Dieses Gerät ist die Handy-Kamera“</b> wählen (oder <i>#kamera</i> an die Adresse hängen), <b>Kamera starten</b>, dann <b>Tablet-Code scannen</b> und das Handy vor den QR-Code des Tablets halten.</li>' +
-    '<li><b>Handy → Tablet:</b> Das Handy zeigt seinen Antwort-Code. Am Tablet <b>„Weiter: Antwort scannen“</b> tippen und die Tablet-Kamera davor halten. Danach erscheint das Handy-Bild im Tablet. Funktioniert Scannen nicht, den Code stattdessen <b>kopieren</b> und auf dem anderen Gerät einfügen (z. B. per Messenger-Nachricht an dich selbst).</li>' +
-    '<li><b>Handy montieren</b> (Querformat, mittig vor der Scheibe, ganze Scheibe im Bild) und am Tablet <b>Belichtung sperren</b> tippen – das wirkt auf die Handy-Kamera. Dann wie gewohnt kalibrieren: Am Touchscreen liegt der gesetzte Punkt über dem Finger, die Lupe zeigt die Stelle, mit den Pfeilen justierst du fein nach.</li></ol>' +
-    '<ul><li>Beide Geräte müssen im selben WLAN sein. Gast-WLANs mit „Geräteisolierung“ blockieren die Verbindung – dann das Handy als Hotspot nutzen und das Tablet damit verbinden.</li><li>Das Video geht direkt vom Handy ans Tablet, nichts wird ins Internet hochgeladen. Auf beiden Geräten muss Chrome im Vordergrund und das Display an bleiben.</li><li>Bricht die Verbindung ab, erscheint am Tablet „Neu koppeln“. Spiel, Kalibrierung und Referenz bleiben erhalten; Kopplung wiederholen und weiterspielen.</li><li>Mit <b>Großanzeige</b> (oben rechts) zeigt das Tablet nur den Spielstand, groß lesbar; die Erkennung läuft im Hintergrund weiter. <b>⛶</b> schaltet Vollbild um.</li></ul>' +
-    '<h3>So richtest du alles ein (Laptop mit DroidCam)</h3><ol>' +
-    '<li><b>Handy-App:</b> DroidCam (Android/iPhone) aus dem App-Store installieren und starten. Die Seite zeigt eine WLAN-Adresse (IP und Port) an.</li>' +
-    '<li><b>Windows-Client:</b> „DroidCam Client“ von dev47apps.com installieren, IP und Port eintragen, <i>Start</i>. (Alternativ per USB, siehe DroidCam-Hilfe.) Der Client muss laufen, die Vorschau dort darf stören – nur ein Programm kann die Kamera nutzen, im Zweifel den Client minimieren.</li>' +
-    '<li><b>Chrome:</b> Diese App als Datei öffnen (oder als Link auf eigenem Hosting), „Kamera starten“, Zugriff erlauben und in der Liste <b>DroidCam Video</b> wählen. Läuft nur eine Kamera, wird sie automatisch genommen.</li>' +
-    '<li><b>Handy platzieren:</b> Querformat, fest montiert, direkt vor der Scheibe so mittig wie möglich (je frontaler, desto kleiner der Perspektivfehler). Ganze Scheibe inklusive Doppelring im Bild, Scheibe möglichst groß (ideal über 450 px Durchmesser bei der Auflösung). Autofokus und Belichtung in der Handy-App sperren (AE/AF-Lock), Display-Abschaltung und Automatik-Drehung deaktivieren, Handy ans Ladegerät.</li>' +
-    '<li><b>Kalibrieren:</b> Vier Punkte am äußeren Rand des Doppelrings setzen (20|1, 6|10, 3|19, 11|14), Raster prüfen, dann bei leerer Scheibe das Referenzbild aufnehmen.</li>' +
-    '<li><b>Spieler antippen (Reihenfolge = Wurfreihenfolge), Spiel starten.</b> Neue Namen einmal anlegen, danach stehen sie als Profil zur Auswahl.</li></ol>' +
-    '<h3>So läuft ein Spiel</h3><ul><li>Der Spieler, der dran ist, wirft seine 3 Darts. Jeder erkannte Dart wird ihm gutgeschrieben.</li><li><b>Spielerwechsel:</b> Darts ziehen – sobald die Scheibe wieder leer ist, ist der Nächste dran. Wurden weniger als 3 Darts erkannt (z. B. einer neben die Scheibe), zählen die fehlenden als Fehlwurf.</li><li>Ging ein Dart unerkannt durch, mit „+ Dart nachtragen“ korrigieren. Fielen alle 3 neben die Scheibe, „Aufnahme beenden“ tippen.</li><li>Landet ein 4. Dart auf der Scheibe, bevor gezogen wurde, wird die Aufnahme automatisch beendet und der Dart dem Nächsten gutgeschrieben.</li></ul>' +
-    '<h3>Tipps für gute Erkennung</h3><ul><li>Gleichmäßiges, blendfreies Licht. Keine Lichtquelle, die direkt in die Kamera oder auf die Scheibe spiegelt.</li><li>Farbige Flights helfen der App zu erkennen, welches Ende des Darts die Spitze ist. Die Farbe muss nicht je Spieler verschieden sein.</li><li>Fenster mit der App sichtbar lassen: Chrome drosselt verdeckte oder minimierte Fenster.</li><li>Nach einem Wechsel von Kamera, Position oder Licht: Kalibrierung und Referenz neu.</li></ul>' +
-    '<h3>Link mit Kamera</h3><p>Chrome erlaubt Kamera nur bei <b>https://</b>, <b>localhost</b> oder einer lokal geöffneten Datei. Am Laptop läuft die Datei deshalb lokal; für einen teilbaren Link (und fürs Tablet) legst du dieselbe Datei als <i>index.html</i> auf eine beliebige HTTPS-Seite (z. B. GitHub Pages oder Netlify). Das Video verlässt dabei nie deine Geräte – die Auswertung läuft komplett im Browser.</p></section>';
+    (inFrame ? '<div class="note warn"><b>Du siehst gerade die Vorschau-Version.</b> Hier blockiert der Browser die Kamera. Zum Spielen die App über deinen Link <b>kingkong90xxx.github.io/DartCam</b> am Tablet öffnen.</div>' : '') +
+    '<h3>Aufbau</h3><ul>' +
+    '<li><b>Android-Tablet</b> mit Chrome: zeigt Spielstand, Spieler und Statistik und wertet das Bild aus.</li>' +
+    '<li><b>Android-Handy</b> mit Chrome: ist nur die Kamera. Es wird fest vor der Scheibe montiert und schickt das Bild per WLAN direkt ans Tablet.</li>' +
+    '<li>Die App läuft über deinen Link <b>https://kingkong90xxx.github.io/DartCam/</b>. Neue Versionen kommen automatisch – am Tablet die Seite neu laden und unten rechts den Stand prüfen.</li></ul>' +
+    '<h3>Einmalig einrichten</h3><ol>' +
+    '<li><b>Tablet:</b> Link in Chrome öffnen, über das Menü (⋮) <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b> wählen. Danach startet DartCam per Symbol vom Startbildschirm.</li>' +
+    '<li><b>Spieler anlegen:</b> Oben im Reiter <b>Profile</b> mit Name und Künstlername. Foto direkt mit der Kamera aufnehmen oder aus der Galerie wählen und zuschneiden. Profile lassen sich dort bearbeiten, ausblenden oder löschen.</li></ol>' +
+    '<h3>Handy als Kamera koppeln</h3><ol>' +
+    '<li><b>Tablet:</b> Bei „Bildquelle“ auf <b>Handy-Kamera koppeln</b> tippen und den Kamerazugriff erlauben. Es erscheint ein QR-Code.</li>' +
+    '<li><b>Handy:</b> Denselben Link öffnen, <b>„Dieses Gerät ist die Handy-Kamera“</b> wählen, <b>Kamera starten</b>, dann <b>Tablet-Code scannen</b> und das Handy vor den QR-Code des Tablets halten. Das Handy filmt immer mit 1920×1080 und 30 Bildern pro Sekunde.</li>' +
+    '<li><b>Antwort zurück:</b> Das Handy zeigt seinen Antwort-Code. Am Tablet <b>„Weiter: Antwort scannen“</b> tippen und die Tablet-Kamera davor halten. Danach erscheint das Handy-Bild am Tablet. Klappt das Scannen nicht, den Code <b>kopieren</b> und am anderen Gerät einfügen (z. B. per Nachricht an dich selbst).</li>' +
+    '<li><b>Belichtung:</b> Läuft automatisch. Die App stellt die Helligkeit der Handy-Kamera selbst ein und sperrt sie dann. Bei geändertem Licht unter dem Bild <b>„Belichtung neu einstellen“</b> tippen.</li></ol>' +
+    '<ul><li>Beide Geräte müssen im selben WLAN sein. Gast-WLANs mit „Geräteisolierung“ blockieren die Verbindung – dann das Handy als Hotspot nutzen und das Tablet damit verbinden.</li><li>Das Video geht direkt vom Handy ans Tablet, nichts wird ins Internet hochgeladen. Auf beiden Geräten muss Chrome im Vordergrund und das Display an bleiben, das Handy am besten am Ladegerät.</li><li>Die Verbindung bleibt bestehen, bis du die Seite neu lädst oder Chrome schließt. Bricht sie ab, erscheint am Tablet „Neu koppeln“. Spiel, Kalibrierung und Referenz bleiben erhalten.</li></ul>' +
+    '<h3>Scheibe einrichten</h3><ol>' +
+    '<li><b>Handy montieren:</b> Querformat, fest, möglichst mittig und frontal vor der Scheibe. Die ganze Scheibe inklusive Doppelring muss im Bild sein, so groß wie möglich. Automatisches Drehen am Handy ausschalten.</li>' +
+    '<li><b>Kalibrieren:</b> Am Tablet vier Punkte am äußeren Rand des Doppelrings antippen (20|1, 6|10, 3|19, 11|14). Der Punkt liegt etwas über dem Finger, die Lupe zeigt die Stelle, mit den Pfeilen justierst du fein nach. Raster prüfen.</li>' +
+    '<li><b>Referenzbild:</b> Bei leerer Scheibe aufnehmen. Danach muss das Handy an seinem Platz bleiben.</li></ol>' +
+    '<h3>Spiel starten</h3><ol>' +
+    '<li>Auf der Startseite die gespeicherten Spieler antippen. Die Reihenfolge ist die Wurfreihenfolge, mit ▲▼ änderst du sie.</li>' +
+    '<li>Spielmodus wählen (301/501/701, Double-Out usw.) und <b>Spiel starten</b>.</li>' +
+    '<li>Im Spiel ist das Kamerabild ausgeblendet und der Spielstand groß lesbar. Oben über <b>„Kamerabild zeigen“</b> erscheint es als kleines Fenster, mit <b>⛶</b> schaltest du auf Vollbild.</li></ol>' +
+    '<h3>So läuft ein Spiel</h3><ul><li>Der Spieler, der dran ist, wirft seine 3 Darts. Jeder erkannte Dart wird ihm gutgeschrieben.</li><li><b>Spielerwechsel:</b> Darts ziehen – sobald die Scheibe wieder leer ist, ist der Nächste dran. Wurden weniger als 3 Darts erkannt (z. B. einer neben die Scheibe), zählen die fehlenden als Fehlwurf.</li><li>Nach jedem Leg beginnt automatisch der nächste Spieler.</li><li>Ging ein Dart unerkannt durch, mit „+ Dart nachtragen“ korrigieren. Fielen alle 3 neben die Scheibe, „Aufnahme beenden“ tippen.</li><li>Landet ein 4. Dart auf der Scheibe, bevor gezogen wurde, wird die Aufnahme automatisch beendet und der Dart dem Nächsten gutgeschrieben.</li></ul>' +
+    '<h3>Tipps für gute Erkennung</h3><ul><li>Gleichmäßiges, blendfreies Licht. Keine Lichtquelle, die direkt in die Kamera oder auf die Scheibe spiegelt.</li><li>Nach einem Wechsel von Handy-Position oder Licht: Kalibrierung und Referenzbild neu aufnehmen.</li><li>Spielstand, Profile und Statistik liegen im Chrome des Tablets. Neue Versionen ändern daran nichts. Browserdaten nicht löschen und ab und zu unter <b>Statistik</b> exportieren.</li></ul></section>';
 }
 
 /* ---------- Video-Pane ---------- */
