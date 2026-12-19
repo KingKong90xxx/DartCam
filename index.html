@@ -112,6 +112,14 @@ label.chk{display:inline-flex;gap:6px;align-items:center}
 .pava{position:relative;display:inline-flex;width:30px;height:30px;flex:none;margin-right:6px;border-radius:50%;box-shadow:0 0 0 2px var(--pc,#5A6B7A)}.pava img{width:100%;height:100%;border-radius:50%;object-fit:cover}.pava i{position:absolute;right:-6px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--pc);color:#0b0f14;font:800 10px/16px system-ui,sans-serif;text-align:center;font-style:normal}
 .pava.big{width:40px;height:40px}main.zen .pava{width:46px;height:46px}
 .profhead{display:flex;gap:16px;align-items:center;margin-bottom:12px}.profimg{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--accent)}.profimg.none{display:inline-flex;align-items:center;justify-content:center;background:#1b2330;font-size:36px;font-weight:700;color:#9FB0BF;border-color:var(--line)}
+.plhead .nmw .nm{font-size:19px}main.zen .plhead .nmw .nm{font-size:30px}main.zen .plhead .nmw .rn{font-size:15px}
+.nmw{display:inline-flex;flex-direction:column;min-width:0;line-height:1.15}.nmw .rn{font-size:12px;color:var(--muted);font-weight:400}
+.pnick{font-size:13px;color:#ffd27a}
+.pfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.pfcard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;background:#121820}.pfcard.hid{opacity:.6}
+.pfimg{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line)}.pfimg.none{display:inline-flex;align-items:center;justify-content:center;background:#1b2330;font-size:26px;font-weight:700;color:#9FB0BF}
+.pfbody{display:flex;flex-direction:column;gap:3px;min-width:0}.pfbody b{font-size:17px}.pfbody .row{margin-top:6px;gap:6px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.formgrid label{display:flex;flex-direction:column;gap:5px;font-size:14px}
 .rkf{display:flex;flex-wrap:wrap;gap:6px}.rkf2{align-items:center;gap:6px}
 .chipbtn{border:1px solid var(--line);background:#121820;color:inherit;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}.chipbtn.sm{padding:5px 11px;font-size:13px;min-height:34px}.chipbtn.on{border-color:var(--accent);background:#173327;color:#dffbee;font-weight:600}
 .rklist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -137,7 +145,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center}
 .banner.turnnow{display:flex;align-items:center;font-size:18px;background:#13202f;border-color:#2b4b6f}
 tr.click{cursor:pointer}tr.click:hover td{background:#18212c}
 .linkbtn{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 12px}.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.kpis b{display:block;font-size:22px}.kpis span{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 12px}.kpis div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.kpis b{display:block;font-size:22px}.kpis b small{font-size:13px;color:var(--muted);font-weight:400}.kpis span{font-size:12px;color:var(--muted)}
 .tscroll{max-height:50vh;overflow:auto}
 main.zen .pbadge{min-width:34px;height:34px;font-size:18px;border-radius:17px}
 #linkNotice{display:none;margin:10px 16px 0;padding:10px 14px;border:1px solid #7a2b2b;background:#2a1717;border-radius:var(--r);color:#ffc0c0}
@@ -184,7 +192,7 @@ main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}ma
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 12:34</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 13:20</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -1284,13 +1292,39 @@ if (!Array.isArray(S.profiles)) {
 }
 const saveProfiles = () => store.set(KEY.prof, S.profiles);
 function profileByName(n) { const k = nkey(n); return S.profiles.find(p => nkey(p.name) === k) || null; }
-function ensureProfile(n) {
+function ensureProfile(n, nick) {
   let p = profileByName(n);
-  if (!p) { p = { id: 'p' + Math.random().toString(36).slice(2, 9), name: String(n).trim(), created: Date.now(), lastUsed: 0, hidden: false }; S.profiles.push(p); saveProfiles(); }
+  if (!p) { p = { id: 'p' + Math.random().toString(36).slice(2, 9), name: String(n).trim(), created: Date.now(), lastUsed: 0, hidden: false }; if (nick && String(nick).trim()) p.nick = String(nick).trim(); S.profiles.push(p); saveProfiles(); }
   else if (p.hidden) { p.hidden = false; saveProfiles(); }
   return p;
 }
 S.players.forEach(p => { const pr = profileByName(p.name); if (pr) p.pid = pr.id; });
+/* Anzeigename im Spiel: Künstlername, sonst der reguläre Name */
+function nickOf(name) { const p = profileByName(name); return p && p.nick ? p.nick : ''; }
+function showName(name) { return nickOf(name) || String(name || '').trim(); }
+/* Profil umbenennen: Historie, Auswahl und laufende Daten ziehen mit, damit die Statistik erhalten bleibt */
+function renameProfile(pr, newName) {
+  const nn = String(newName || '').trim().replace(/\s+/g, ' ');
+  if (!nn) return 'Der Name darf nicht leer sein.';
+  const other = profileByName(nn);
+  if (other && other !== pr) return 'Den Namen „' + nn + '“ gibt es schon.';
+  const ok = nkey(pr.name);
+  if (ok === nkey(nn)) { pr.name = nn; }
+  else {
+    let changed = 0;
+    S.history.forEach(c => { c.players = (c.players || []).map(n => { if (nkey(n) === ok) { changed++; return nn; } return n; }); });
+    if (changed) store.set(KEY.hist, S.history);
+    pr.name = nn;
+  }
+  S.players.forEach(p => { if (nkey(p.name) === ok) p.name = nn; });
+  saveProfiles(); saveSetup();
+  return null;
+}
+function deleteProfile(pr) {
+  S.profiles = S.profiles.filter(p => p !== pr);
+  S.players = S.players.filter(p => nkey(p.name) !== nkey(pr.name));
+  saveProfiles(); saveSetup();
+}
 
 /* ---------- Protokoll ---------- */
 let protoSaveT = null;
@@ -1877,6 +1911,7 @@ const SIM = {
 
 /* ===== Teil 3: Spielablauf – Spiel, Spielerwechsel nach dem Ziehen, Reset, Speichern ===== */
 const pname = i => (S.players[i] && S.players[i].name.trim()) || ('Spieler ' + (i + 1));
+const pshow = i => (S.players[i] && showName(S.players[i].name)) || ('Spieler ' + (i + 1));
 const cfgText = c => c.start + ' · ' + ({ double: 'Double-Out', straight: 'Straight-Out', master: 'Master-Out' }[c.out]) + (c.in === 'double' ? ' · Double-In' : '');
 
 function persistRun() {
@@ -1930,11 +1965,11 @@ function playDart(dart, det, ent) {
   let leg = C.curLeg(g), last = leg.turns[leg.turns.length - 1];
   let p = last.p;
   if (info.autoClosed) { log('warn', 'Spiel', 'Vorherige Aufnahme automatisch beendet (neuer Dart vor dem Ziehen)'); toast('Vorherige Aufnahme automatisch beendet', 'warn'); }
-  if (info.legWon !== null && info.legWon !== undefined) { bannerSet('leg', 'Leg gewonnen: ' + pname(info.legWon)); }
+  if (info.legWon !== null && info.legWon !== undefined) { bannerSet('leg', 'Leg gewonnen: ' + pshow(info.legWon)); }
   setEntPlayer(ent, p);
   leg = C.curLeg(g); const ev = C.evalLeg(g, leg), R = ev.turns[ev.turns.length - 1];
-  if (R && R.bust) { bannerSet('bust', 'BUST – ' + pname(R.p) + ' ist überworfen, die Aufnahme zählt nicht'); toast('BUST: ' + pname(R.p), 'bad'); SND.bust(); log('info', 'Spiel', pname(R.p) + ' hat überworfen (Bust)'); }
-  else if (R && R.finish) { bannerSet('leg', 'Checkout! ' + pname(R.p) + ' gewinnt das Leg – bitte Darts ziehen'); toast('Leg gewonnen: ' + pname(R.p), 'ok', 5000); SND.leg(); log('info', 'Spiel', pname(R.p) + ' gewinnt das Leg'); }
+  if (R && R.bust) { bannerSet('bust', 'BUST – ' + pshow(R.p) + ' ist überworfen, die Aufnahme zählt nicht'); toast('BUST: ' + pshow(R.p), 'bad'); SND.bust(); log('info', 'Spiel', pname(R.p) + ' hat überworfen (Bust)'); }
+  else if (R && R.finish) { bannerSet('leg', 'Checkout! ' + pshow(R.p) + ' gewinnt das Leg – bitte Darts ziehen'); toast('Leg gewonnen: ' + pshow(R.p), 'ok', 5000); SND.leg(); log('info', 'Spiel', pname(R.p) + ' gewinnt das Leg'); }
   else if (S.banner && S.banner.kind !== 'leg') S.banner = null;
   persistRun(); renderAll();
 }
@@ -1943,7 +1978,7 @@ function afterClose(r, reason) {
   if (!r.ok) return;
   if (r.legWon !== null) {
     const st = C.playerStats(S.game, { live: true });
-    bannerSet('leg', 'Leg gewonnen: ' + pname(r.legWon) + ' · Legs: ' + S.players.map((p, i) => pname(i) + ' ' + st[i].legsWon).join(' · ') + ' · nächster Anwurf: ' + pname(C.curLeg(S.game).start));
+    bannerSet('leg', 'Leg gewonnen: ' + pshow(r.legWon) + ' · Legs: ' + S.players.map((p, i) => pshow(i) + ' ' + st[i].legsWon).join(' · ') + ' · nächster Anwurf: ' + pshow(C.curLeg(S.game).start));
     SND.leg();
     log('info', 'Spiel', 'Leg beendet – Sieger ' + pname(r.legWon));
   } else if (S.banner && (S.banner.kind === 'bust' || S.banner.kind === 'round')) S.banner = null;
@@ -2013,7 +2048,7 @@ function resetGame(keep) {
 
 /* ===== Teil 4: Oberfläche ===== */
 const ACT = {};
-const TABS = [['spiel', 'Spiel'], ['statistik', 'Statistik'], ['diagnose', 'Diagnose'], ['einstellungen', 'Einstellungen'], ['anleitung', 'Anleitung']];
+const TABS = [['spiel', 'Spiel'], ['profile', 'Profile'], ['statistik', 'Statistik'], ['diagnose', 'Diagnose'], ['einstellungen', 'Einstellungen'], ['anleitung', 'Anleitung']];
 
 function boardSvg() {
   const R = 90, c = 100, pts = [9, 99, 189, 279].map((a, i) => ({ x: c + R * Math.sin(a * Math.PI / 180), y: c - R * Math.cos(a * Math.PI / 180), n: i + 1 }));
@@ -2067,7 +2102,7 @@ function pBadge(i) { return '<span class="pbadge" style="--pc:' + PCOL[i % 6] + 
 function h2hHTML(a, b, opt) {
   opt = opt || {};
   const r = C.headToHead(S.history, a, b), ia = opt.ia == null ? 0 : opt.ia, ib = opt.ib == null ? 1 : opt.ib;
-  const head = (nm, i) => '<div class="h2hp">' + (photoOf(nm) ? '<span class="pava big" style="--pc:' + PCOL[i % 6] + '"><img src="' + photoOf(nm) + '" alt=""></span>' : pBadge(i)) + '<b>' + esc(nm) + '</b></div>';
+  const head = (nm, i) => '<div class="h2hp">' + (photoOf(nm) ? '<span class="pava big" style="--pc:' + PCOL[i % 6] + '"><img src="' + photoOf(nm) + '" alt=""></span>' : pBadge(i)) + '<span class="nmw"><b>' + esc(showName(nm)) + '</b>' + (nickOf(nm) ? '<span class="rn">' + esc(nm) + '</span>' : '') + '</span></div>';
   let h = '<div class="h2h">';
   h += '<div class="h2htop">' + head(a, ia) + '<div class="h2hscore"><b>' + r.winsA + '</b><span>:</span><b>' + r.winsB + '</b></div>' + head(b, ib) + '</div>';
   if (!r.games.length) {
@@ -2099,7 +2134,7 @@ function rankingHTML() {
   const K = KPIS.find(x => x.k === R.kpi) || KPIS[0];
   const now = new Date(), since = R.per === '30' ? Date.now() - 30 * 86400000 : R.per === 'year' ? new Date(now.getFullYear(), 0, 1).getTime() : 0;
   const all = C.rankingStats(S.history, { since });
-  const rows = all.filter(a => a.games >= (R.min || 1) && K.v(a) != null && !(profileByName(a.name) || {}).hidden).sort((x, y) => K.hi ? K.v(y) - K.v(x) : K.v(x) - K.v(y));
+  const rows = all.filter(a => a.games >= (R.min || 1) && K.v(a) != null && profileByName(a.name) && !profileByName(a.name).hidden).sort((x, y) => K.hi ? K.v(y) - K.v(x) : K.v(x) - K.v(y));
   const out = all.length - rows.length;
   let h = '<section class="card"><h3>Allzeit-Rangliste <span class="muted small">Zeile antippen für alle Spiele des Spielers</span></h3>';
   h += '<div class="rkf">' + KPIS.map(x => '<button class="chipbtn' + (x.k === K.k ? ' on' : '') + '" data-act="rkKpi" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>';
@@ -2111,7 +2146,7 @@ function rankingHTML() {
     const pr = profileByName(a.name), ph = pr && pr.photo;
     return '<button class="rkrow' + (i < 3 ? ' top' + (i + 1) : '') + '" data-act="profDetail" data-n="' + esc(a.name) + '"><span class="rkpos">' + (i + 1) + '</span>' +
       (ph ? '<span class="pava"><img src="' + ph + '" alt=""></span>' : '<span class="rkini" aria-hidden="true">' + esc(a.name.slice(0, 1).toUpperCase()) + '</span>') +
-      '<span class="rkname"><b>' + esc(a.name) + '</b><span class="muted small">' + a.games + (a.games === 1 ? ' Spiel' : ' Spiele') + ' · Ø ' + fmt1(a.avg) + (K.s ? ' · ' + esc(K.s(a)) : '') + '</span></span><span class="rkval">' + K.f(K.v(a)) + '</span></button>';
+      '<span class="rkname"><b>' + esc(a.name) + (nickOf(a.name) ? ' <span class="muted">„' + esc(nickOf(a.name)) + '“</span>' : '') + '</b><span class="muted small">' + a.games + (a.games === 1 ? ' Spiel' : ' Spiele') + ' · Ø ' + fmt1(a.avg) + (K.s ? ' · ' + esc(K.s(a)) : '') + '</span></span><span class="rkval">' + K.f(K.v(a)) + '</span></button>';
   }).join('') + '</div>';
   if (out > 0 && all.length) h += '<p class="small muted mt">' + out + ' Spieler ohne Wert für diese Auswahl ' + (R.min ? '(zu wenige Spiele) ' : '') + 'nicht gelistet.</p>';
   return h;
@@ -2141,23 +2176,22 @@ function playerCardHTML() {
   const aggAll = C.aggregateAllTime(S.history);
   h += '<div class="subh">Gespeicherte Spieler <span class="muted small">(' + vis.length + ')</span></div>';
   h += '<div class="small muted">Antippen wählt den Spieler aus, nochmal antippen nimmt ihn wieder heraus. Die Reihenfolge des Antippens ist die Wurfreihenfolge.</div>';
-  if (!vis.length) h += '<p class="muted mt">Noch keine Spieler gespeichert. Lege unten den ersten an – danach steht er hier jedes Mal zur Auswahl.</p>';
-  else h += '<div class="small muted mt">Profilfoto: Spieler auswählen und in der Wurfreihenfolge auf „Foto“ tippen, oder unter Statistik den Spieler öffnen.</div><div class="ptiles mt">' + vis.map(p => {
+  if (!vis.length) h += '<p class="muted mt">Noch keine Spielerprofile vorhanden. Lege sie im Reiter <button class="linkbtn" data-act="tab" data-t="profile">Profile</button> an – danach stehen sie hier zur Auswahl.</p>';
+  else h += '<div class="ptiles mt">' + vis.map(p => {
     const i = S.players.findIndex(q => nkey(q.name) === nkey(p.name));
     const a = aggAll.find(x => nkey(x.name) === nkey(p.name));
     const info = a ? a.games + (a.games === 1 ? ' Spiel' : ' Spiele') + ' · Ø ' + fmt1(a.avg) : 'noch kein Spiel';
     const full = i < 0 && S.players.length >= 6;
     return '<button class="ptile' + (i >= 0 ? ' on' : '') + '" data-act="pickProfile" data-id="' + p.id + '"' + (full ? ' disabled' : '') + '>' +
-      '<span class="ptop">' + (i >= 0 ? pAva(i, p.name) : (p.photo ? '<span class="pava"><img src="' + p.photo + '" alt=""></span>' : '<span class="pplus" aria-hidden="true">+</span>')) + '<b>' + esc(p.name) + '</b></span>' +
+      '<span class="ptop">' + (i >= 0 ? pAva(i, p.name) : (p.photo ? '<span class="pava"><img src="' + p.photo + '" alt=""></span>' : '<span class="pplus" aria-hidden="true">+</span>')) + '<b>' + esc(p.name) + '</b></span>' + (p.nick ? '<span class="pnick">„' + esc(p.nick) + '“</span>' : '') +
       '<span class="pinfo">' + (i >= 0 ? 'ausgewählt · Spieler ' + (i + 1) : info) + '</span></button>';
   }).join('') + '</div>';
-  h += '<div class="subh mt">Neuen Spieler anlegen</div>';
-  h += '<div class="row wrap newpl"><input id="newName" type="text" maxlength="24" placeholder="Name" enterkeyhint="done" autocomplete="off" aria-label="Name des neuen Spielers"><button class="btn" data-act="newPlayer">+ Anlegen &amp; auswählen</button></div>';
+  h += '<div class="row wrap mt"><button class="btn small ghost" data-act="tab" data-t="profile">+ Neuen Spieler im Reiter „Profile“ anlegen</button></div>';
   h += '<div class="order mt"><div class="subh">Wurfreihenfolge' + (S.players.length ? ' (' + S.players.length + ' von max. 6)' : '') + '</div>';
   if (!S.players.length) h += '<p class="muted">Noch niemand ausgewählt – oben bei „Gespeicherte Spieler“ antippen.</p>';
   S.players.forEach((p, i) => {
-    h += '<div class="orow">' + pAva(i, p.name) + '<b class="oname">' + esc(p.name) + '</b>' + (i === 0 ? '<span class="tag">Anwurf Leg 1</span>' : '') +
-      '<span class="obtn"><button class="btn small ghost" data-act="profDetail" data-n="' + esc(p.name) + '">' + (photoOf(p.name) ? 'Profil' : 'Foto') + '</button><button class="btn small" data-act="plUp" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="nach oben">▲</button><button class="btn small" data-act="plDown" data-i="' + i + '"' + (i === S.players.length - 1 ? ' disabled' : '') + ' aria-label="nach unten">▼</button><button class="btn small ghost" data-act="plRemove" data-i="' + i + '" aria-label="aus diesem Spiel nehmen">✕</button></span></div>';
+    h += '<div class="orow">' + pAva(i, p.name) + '<span class="nmw"><b class="oname">' + esc(p.name) + '</b>' + (nickOf(p.name) ? '<span class="rn">„' + esc(nickOf(p.name)) + '“</span>' : '') + '</span>' + (i === 0 ? '<span class="tag">Anwurf Leg 1</span>' : '') +
+      '<span class="obtn"><button class="btn small ghost" data-act="profEdit" data-n="' + esc(p.name) + '">Bearbeiten</button><button class="btn small" data-act="plUp" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="nach oben">▲</button><button class="btn small" data-act="plDown" data-i="' + i + '"' + (i === S.players.length - 1 ? ' disabled' : '') + ' aria-label="nach unten">▼</button><button class="btn small ghost" data-act="plRemove" data-i="' + i + '" aria-label="aus diesem Spiel nehmen">✕</button></span></div>';
   });
   if (S.players.length === 2) h += '<div class="subh mt">Direkter Vergleich</div>' + h2hHTML(S.players[0].name, S.players[1].name);
   if (S.players.length > 1) h += '<div class="row wrap mt"><button class="btn small ghost" data-act="plShuffle">Reihenfolge auslosen</button><button class="btn small ghost" data-act="plClear">Auswahl leeren</button></div>';
@@ -2192,11 +2226,11 @@ function renderPlay() {
   const g = S.game, n = g.players.length, leg = C.curLeg(g), ev = C.evalLeg(g, leg), st = C.playerStats(g, { live: true });
   const legNo = g.legs.length;
   const lastDone = ev.rounds.filter(r => r.complete).pop();
-  let h = '<section class="card sb"><div class="sbhead"><div><b>Leg ' + legNo + '</b> · ' + esc(cfgText(g.cfg)) + ' · Anwurf: ' + esc(pname(leg.start)) + '</div><div class="muted small">Runde ' + (Math.floor(leg.turns.length / n) + 1) + '</div></div>';
+  let h = '<section class="card sb"><div class="sbhead"><div><b>Leg ' + legNo + '</b> · ' + esc(cfgText(g.cfg)) + ' · Anwurf: ' + esc(pshow(leg.start)) + '</div><div class="muted small">Runde ' + (Math.floor(leg.turns.length / n) + 1) + '</div></div>';
   if (n === 2) { const r = C.headToHead(S.history, pname(0), pname(1)); if (r.games.length) h += '<button class="h2hbar" data-act="h2hAll" data-a="' + esc(pname(0)) + '" data-b="' + esc(pname(1)) + '">Bilanz bisher: ' + esc(pname(0)) + ' <b>' + r.winsA + ' : ' + r.winsB + '</b> ' + esc(pname(1)) + ' <span class="muted">· Legs ' + r.legsA + ':' + r.legsB + ' · ' + r.games.length + (r.games.length === 1 ? ' Duell' : ' Duelle') + '</span></button>'; }
   if (S.banner) h += '<div class="banner ' + S.banner.kind + '">' + esc(S.banner.text) + '</div>';
-  if (ev.pendingPull && !S.banner) h += '<div class="banner pull">' + (ev.winner !== null ? 'Leg beendet – ' : 'Aufnahme komplett – ') + 'bitte Darts ziehen. Sobald die Scheibe leer ist, ist ' + esc(pname(FLOW.expectedPlayerIdx())) + ' dran.</div>';
-  else if (!ev.pendingPull && ev.winner === null && !S.banner) h += '<div class="banner turnnow">' + pAva(ev.cur, pname(ev.cur), true) + ' <b>' + esc(pname(ev.cur)) + '</b>&nbsp;ist dran' + (ev.open ? ' – Dart ' + Math.min(3, ev.open.used + 1) + ' von 3' : '') + '</div>';
+  if (ev.pendingPull && !S.banner) h += '<div class="banner pull">' + (ev.winner !== null ? 'Leg beendet – ' : 'Aufnahme komplett – ') + 'bitte Darts ziehen. Sobald die Scheibe leer ist, ist ' + esc(pshow(FLOW.expectedPlayerIdx())) + ' dran.</div>';
+  else if (!ev.pendingPull && ev.winner === null && !S.banner) h += '<div class="banner turnnow">' + pAva(ev.cur, pname(ev.cur), true) + ' <b>' + esc(pshow(ev.cur)) + '</b>&nbsp;ist dran' + (ev.open ? ' – Dart ' + Math.min(3, ev.open.used + 1) + ' von 3' : '') + '</div>';
   h += '<div class="pgrid">';
   g.players.forEach((pl, i) => {
     const isCur = ev.winner !== null ? ev.winner === i : ev.cur === i && !ev.pendingPull || (ev.pendingPull && ev.open && ev.open.p === i);
@@ -2211,7 +2245,7 @@ function renderPlay() {
     const rr = lastDone && lastDone.turns.find(t => t.p === i);
     const isWin = ev.winner === i;
     h += '<div class="pl ' + (isCur ? 'cur ' : '') + (isWin ? 'win ' : '') + '">';
-    h += '<div class="plhead">' + pAva(i, pname(i)) + '<b class="nm">' + esc(pname(i)) + '</b>' + (leg.start === i ? '<span class="tag">Anwurf</span>' : '') + '<span class="legs" title="Gewonnene Legs">' + st[i].legsWon + '</span></div>';
+    h += '<div class="plhead">' + pAva(i, pname(i), true) + '<span class="nmw"><b class="nm">' + esc(pshow(i)) + '</b>' + (nickOf(pname(i)) ? '<span class="rn">' + esc(pname(i)) + '</span>' : '') + '</span>' + (leg.start === i ? '<span class="tag">Anwurf</span>' : '') + '<span class="legs" title="Gewonnene Legs">' + st[i].legsWon + '</span></div>';
     h += '<div class="rem' + (open && open.bust ? ' bust' : '') + '">' + ev.rem[i] + '</div>';
     if (open && ev.rem[i] !== open.startRem && !open.bust) h += '<div class="small muted">vor der Aufnahme: ' + open.startRem + '</div>';
     if (!ev.inn[i]) h += '<div class="small warn-t">Double-In nötig</div>';
@@ -2230,7 +2264,7 @@ function renderPlay() {
   if (!leg.turns.length) h += '<p class="muted">Noch keine Aufnahmen.</p>';
   for (let k = ev.turns.length - 1, shown = 0; k >= 0 && shown < 40; k--, shown++) {
     const R = ev.turns[k], t = leg.turns[k];
-    h += '<div class="hrow"><span class="hn">' + (R.round + 1) + '</span><span class="hp">' + pBadge(R.p) + esc(pname(R.p)) + '</span><span class="hd">';
+    h += '<div class="hrow"><span class="hn">' + (R.round + 1) + '</span><span class="hp">' + pBadge(R.p) + esc(pshow(R.p)) + '</span><span class="hd">';
     for (let d = 0; d < Math.max(3, t.darts.length); d++) h += dartChipHTML(t.darts[d], R.perDart[d], k, d, false);
     h += '</span><span class="hs">' + (R.bust ? '<b class="bust-t">BUST</b>' : R.score) + '</span><span class="hr">→ ' + R.remAfter + (R.finish ? ' ✓' : '') + '</span></div>';
   }
@@ -2281,23 +2315,78 @@ function profileDetail(name) {
   const games = S.history.filter(c => (c.players || []).some(n => nkey(n) === k)).slice().reverse();
   const agg = C.aggregateAllTime(S.history).find(a => nkey(a.name) === k);
   let h = '<div class="profhead">' + (pr && pr.photo ? '<img class="profimg" src="' + pr.photo + '" alt="Profilfoto von ' + esc(pr.name) + '">' : '<span class="profimg none" aria-hidden="true">' + esc((pr ? pr.name : name).slice(0, 1).toUpperCase()) + '</span>') +
-    '<div><h3 style="margin:0">' + esc(pr ? pr.name : name) + '</h3>' + (pr ? '<div class="row wrap mt"><button class="btn small primary" id="phPick">' + (pr.photo ? 'Foto ändern' : 'Foto hinzufügen') + '</button>' + (pr.photo ? '<button class="btn small ghost" id="phDel">Foto entfernen</button>' : '') + '</div><input type="file" id="phFile" accept="image/*" hidden><div class="small muted mt">Aufnehmen mit der Kamera oder aus der Galerie wählen. Das Foto bleibt nur auf diesem Gerät.</div>' : '') + '</div></div>';
-  if (agg) h += '<div class="kpis"><div><b>' + agg.games + '</b><span>Spiele</span></div><div><b>' + agg.legsWon + ' / ' + agg.legsPlayed + '</b><span>Legs gewonnen</span></div><div><b>' + fmt1(agg.avg) + '</b><span>Gesamt-Ø</span></div><div><b>' + agg.best + '</b><span>Beste Aufnahme</span></div><div><b>' + agg.n180 + '</b><span>180er</span></div></div>';
-  else h += '<p class="muted">Noch kein abgeschlossenes Spiel.</p>';
-  if (games.length) {
-    h += '<div class="tscroll"><table class="tbl"><thead><tr><th>Datum</th><th>Modus</th><th>Gegner</th><th>Legs</th><th>Ø</th><th>Best</th><th>180er</th></tr></thead><tbody>';
-    games.forEach(c => { const st = C.gameStatsFromCompact(c), me = st.find(s => nkey(s.name) === k); if (!me) return; const opp = st.filter(s => s !== me).map(s => s.name + ' ' + s.legsWon).join(', ') || 'allein';
-      h += '<tr><td>' + dateStr(c.endedAt) + ' ' + timeStr(c.endedAt).slice(0, 5) + '</td><td>' + esc(cfgText(c.cfg)) + '</td><td>' + esc(opp) + '</td><td class="num">' + me.legsWon + '</td><td class="num">' + fmt1(me.avg) + '</td><td class="num">' + me.best + '</td><td class="num">' + me.n180 + '</td></tr>'; });
-    h += '</tbody></table></div>';
-  }
-  h += '<div class="row wrap end mt">' + (pr ? '<button class="btn ghost" id="phide">' + (pr.hidden ? 'In der Auswahl wieder anzeigen' : 'In der Auswahl ausblenden') + '</button>' : '') + '<button class="btn primary" data-close>Schließen</button></div><p class="small muted">Ausblenden entfernt nur den Namen aus der Schnellauswahl, die Historie bleibt erhalten.</p>';
+    '<div><h3 style="margin:0">' + esc(pr ? pr.name : name) + '</h3>' + (pr && pr.nick ? '<div class="muted">„' + esc(pr.nick) + '“</div>' : '') + (pr ? '<div class="row wrap mt"><button class="btn small" id="pEdit">Profil bearbeiten</button></div>' : '<div class="small muted mt">Kein Profil mehr vorhanden – die Spiele bleiben in der Historie.</div>') + '</div></div>';
+  h += playerStatsHTML(pr ? pr.name : name);
+  h += '<div class="row wrap end mt"><button class="btn primary" data-close>Schließen</button></div>';
+  modal(h, m => { const e = $('#pEdit', m); if (e) e.onclick = () => { closeModal(); profileEdit(pr); }; });
+}
+/* Profil bearbeiten: Name, Künstlername, Foto, Ausblenden, Löschen */
+function profileEdit(pr) {
+  if (typeof pr === 'string') pr = profileByName(pr);
+  if (!pr) return;
+  const inGame = !!(S.game && S.game.players.some(p => nkey(p.name) === nkey(pr.name)));
+  let h = '<h3>Profil bearbeiten</h3><div class="profhead">' + (pr.photo ? '<img class="profimg" src="' + pr.photo + '" alt="Profilfoto">' : '<span class="profimg none" aria-hidden="true">' + esc(pr.name.slice(0, 1).toUpperCase()) + '</span>') +
+    '<div><div class="row wrap"><button class="btn small primary" id="phPick">' + (pr.photo ? 'Foto ändern' : 'Foto hinzufügen') + '</button>' + (pr.photo ? '<button class="btn small ghost" id="phDel">Foto entfernen</button>' : '') + '</div><input type="file" id="phFile" accept="image/*" hidden><div class="small muted mt">Aufnehmen mit der Kamera oder aus der Galerie wählen.</div></div></div>';
+  h += '<div class="formgrid"><label>Name<input id="peName" type="text" maxlength="24" value="' + esc(pr.name) + '"' + (inGame ? ' disabled' : '') + '></label><label>Künstlername <span class="muted small">(wird im Spiel angezeigt)</span><input id="peNick" type="text" maxlength="24" value="' + esc(pr.nick || '') + '" placeholder="z. B. The Power"></label></div>';
+  if (inGame) h += '<p class="small muted">Der Name lässt sich während eines laufenden Spiels mit diesem Spieler nicht ändern, Löschen ebenfalls nicht.</p>';
+  h += '<div class="row wrap end mt"><button class="btn danger ghost" id="peDelete"' + (inGame ? ' disabled' : '') + '>Profil löschen</button><button class="btn ghost" id="peHide">' + (pr.hidden ? 'In der Auswahl wieder anzeigen' : 'In der Auswahl ausblenden') + '</button><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="peSave">Speichern</button></div>';
   modal(h, m => {
     const pk = $('#phPick', m), fi = $('#phFile', m), pd = $('#phDel', m);
-    if (pk && fi) { pk.onclick = () => fi.click(); fi.onchange = async () => { const f = fi.files && fi.files[0]; if (!f) return;
-      try { pr.photo = await photoFromFile(f); saveProfiles(); closeModal(); renderAll(); profileDetail(pr.name); toast('Profilfoto gespeichert', 'ok'); }
-      catch (e) { toast(e.message || 'Foto konnte nicht übernommen werden', 'warn'); } }; }
-    if (pd) pd.onclick = () => { if (!confirm('Profilfoto von ' + pr.name + ' entfernen?')) return; delete pr.photo; saveProfiles(); closeModal(); renderAll(); profileDetail(pr.name); };
-    const b = $('#phide', m); if (b) b.onclick = () => { pr.hidden = !pr.hidden; if (pr.hidden) S.players = S.players.filter(p => nkey(p.name) !== k); saveProfiles(); saveSetup(); closeModal(); renderAll(); }; });
+    pk.onclick = () => fi.click();
+    fi.onchange = async () => { const f = fi.files && fi.files[0]; if (!f) return;
+      try { pr.photo = await photoFromFile(f); saveProfiles(); closeModal(); renderAll(); profileEdit(pr); toast('Profilfoto gespeichert', 'ok'); }
+      catch (e) { toast(e.message || 'Foto konnte nicht übernommen werden', 'warn'); } };
+    if (pd) pd.onclick = () => { if (!confirm('Profilfoto von ' + pr.name + ' entfernen?')) return; delete pr.photo; saveProfiles(); closeModal(); renderAll(); profileEdit(pr); };
+    $('#peSave', m).onclick = () => {
+      const nn = $('#peName', m).value, nk = $('#peNick', m).value.trim();
+      if (!inGame && nkey(nn) !== nkey(pr.name) || (!inGame && nn.trim() !== pr.name)) { const err = renameProfile(pr, nn); if (err) { toast(err, 'warn', 5000); return; } }
+      if (nk) pr.nick = nk; else delete pr.nick;
+      saveProfiles(); closeModal(); renderAll(); toast('Profil gespeichert', 'ok');
+    };
+    $('#peHide', m).onclick = () => { pr.hidden = !pr.hidden; if (pr.hidden) S.players = S.players.filter(p => nkey(p.name) !== nkey(pr.name)); saveProfiles(); saveSetup(); closeModal(); renderAll(); };
+    $('#peDelete', m).onclick = () => {
+      if (inGame) return;
+      if (!confirm('Profil „' + pr.name + '“ wirklich löschen?\n\nDas Profil mit Foto und Künstlername wird entfernt. Bereits gespielte Spiele bleiben in der Historie erhalten, der Spieler erscheint aber nicht mehr in Auswahl und Rangliste.')) return;
+      const nm = pr.name; deleteProfile(pr); log('info', 'Profil', 'Profil gelöscht: ' + nm); closeModal(); renderAll(); toast('Profil „' + nm + '“ gelöscht', 'info');
+    };
+  });
+}
+/* Nur-Lese-Statistik eines Spielers (entsteht automatisch aus gespeicherten Spielen) */
+function playerStatsHTML(name) {
+  const k = nkey(name), a = C.rankingStats(S.history).find(x => nkey(x.name) === k);
+  const games = S.history.filter(c => (c.players || []).some(n => nkey(n) === k)).slice().reverse();
+  let h = '';
+  if (!a) return '<p class="muted">Noch kein abgeschlossenes Spiel – die Statistik entsteht automatisch, sobald ein Spiel mit „Spiel beenden &amp; speichern“ abgeschlossen wird.</p>';
+  const t = (v, l) => '<div><b>' + v + '</b><span>' + l + '</span></div>';
+  h += '<div class="kpis">' + t(a.games, 'Spiele') + t(a.gamesWon + ' <small>(' + Math.round(a.winRate) + ' %)</small>', 'Siege') + t(a.legsWon + ' / ' + a.legsPlayed, 'Legs gewonnen') + t(fmt1(a.avg), 'Ø 3-Dart') + t(fmt1(a.first9), 'First 9') +
+    t(a.coRate == null ? '–' : fmt1(a.coRate) + ' %', 'Checkout-Quote') + t(a.dartsPerLeg == null ? '–' : fmt1(a.dartsPerLeg), 'Darts pro 501-Leg') + t(a.bestFinish || '–', 'Höchstes Finish') + t(a.n180, '180er') + t(a.n140, '140+') + '</div>';
+  h += '<div class="tscroll"><table class="tbl"><thead><tr><th>Datum</th><th>Modus</th><th>Gegner</th><th>Legs</th><th>Ø</th><th>Best</th><th>180er</th></tr></thead><tbody>';
+  games.forEach(c => { const st = C.gameStatsFromCompact(c), me = st.find(x => nkey(x.name) === k); if (!me) return; const opp = st.filter(x => x !== me).map(x => showName(x.name) + ' ' + x.legsWon).join(', ') || 'allein';
+    h += '<tr><td>' + dateStr(c.endedAt) + ' ' + timeStr(c.endedAt).slice(0, 5) + '</td><td>' + esc(cfgText(c.cfg)) + '</td><td>' + esc(opp) + '</td><td class="num">' + me.legsWon + '</td><td class="num">' + fmt1(me.avg) + '</td><td class="num">' + me.best + '</td><td class="num">' + me.n180 + '</td></tr>'; });
+  h += '</tbody></table></div><p class="small muted">Die Statistik entsteht automatisch aus abgeschlossenen Spielen und kann nicht bearbeitet werden. Korrekturen sind nur während eines Spiels möglich.</p>';
+  return h;
+}
+/* Reiter „Profile“: alle Spielerprofile verwalten */
+function renderProfiles() {
+  const aggAll = C.aggregateAllTime(S.history);
+  const list = S.profiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  let h = '<section class="card"><h3>Neuen Spieler anlegen</h3><div class="row wrap newpl"><input id="pfName" type="text" maxlength="24" placeholder="Name" autocomplete="off" aria-label="Name" enterkeyhint="next"><input id="pfNick" type="text" maxlength="24" placeholder="Künstlername (optional)" autocomplete="off" aria-label="Künstlername" enterkeyhint="done"><button class="btn primary" data-act="pfCreate">+ Anlegen</button></div><p class="small muted">Im Spiel werden Profilfoto und Künstlername angezeigt. Ohne Künstlername steht dort der Name.</p></section>';
+  h += '<section class="card"><h3>Spielerprofile <span class="muted small">(' + list.length + ')</span></h3>';
+  if (!list.length) h += '<p class="muted">Noch keine Profile angelegt.</p>';
+  else h += '<div class="pfgrid">' + list.map(p => {
+    const a = aggAll.find(x => nkey(x.name) === nkey(p.name));
+    return '<div class="pfcard' + (p.hidden ? ' hid' : '') + '">' + (p.photo ? '<img class="pfimg" src="' + p.photo + '" alt="">' : '<span class="pfimg none" aria-hidden="true">' + esc(p.name.slice(0, 1).toUpperCase()) + '</span>') +
+      '<div class="pfbody"><b>' + esc(p.name) + '</b>' + (p.nick ? '<span class="pnick">„' + esc(p.nick) + '“</span>' : '<span class="muted small">kein Künstlername</span>') +
+      '<span class="muted small">' + (a ? a.games + (a.games === 1 ? ' Spiel' : ' Spiele') + ' · Ø ' + fmt1(a.avg) : 'noch kein Spiel') + (p.hidden ? ' · ausgeblendet' : '') + '</span>' +
+      '<div class="row wrap"><button class="btn small" data-act="profEdit" data-n="' + esc(p.name) + '">Bearbeiten</button>' + '<button class="btn small' + (S.pfSel && nkey(S.pfSel) === nkey(p.name) ? ' primary' : ' ghost') + '" data-act="pfShow" data-n="' + esc(p.name) + '">Statistik</button>' + '</div></div></div>';
+  }).join('') + '</div>';
+  h += '</section>';
+  if (list.length) {
+    if (!S.pfSel || !profileByName(S.pfSel)) { const w = list.find(p => aggAll.some(x => nkey(x.name) === nkey(p.name))); S.pfSel = (w || list[0]).name; }
+    const pr = profileByName(S.pfSel);
+    h += '<section class="card" id="pfStats"><h3>Statistik: ' + esc(pr.name) + (pr.nick ? ' <span class="pnick">„' + esc(pr.nick) + '“</span>' : '') + ' <span class="muted small">nur Ansicht</span></h3>' + playerStatsHTML(pr.name) + '</section>';
+  }
+  return h;
 }
 function exportCSV() {
   const rows = [['Datum', 'Uhrzeit', 'Modus', 'Spieler', 'Legs gespielt', 'Legs gewonnen', '3-Dart-Average', 'Beste Aufnahme', '180er', 'Darts', 'Punkte']];
@@ -2414,6 +2503,7 @@ function renderPanel() {
   const zb = $('#zenBtn'); if (zb) zb.textContent = S.zen ? 'Bild zeigen' : 'Großanzeige';
   if (S.tab === 'spiel') h = S.phase === 'setup' ? renderSetup() : (S.game ? renderPlay() : renderSetup());
   else if (S.tab === 'statistik') h = renderStats();
+  else if (S.tab === 'profile') h = renderProfiles();
   else if (S.tab === 'diagnose') h = renderDiag();
   else if (S.tab === 'einstellungen') h = renderSettings();
   else h = renderHelp();
@@ -2464,7 +2554,10 @@ ACT.pickProfile = d => {
 ACT.newPlayer = () => {
   const inp = $('#newName'); const n = inp ? inp.value.trim().replace(/\s+/g, ' ') : '';
   if (!n) { toast('Bitte einen Namen eingeben', 'info'); return; }
-  const pr = ensureProfile(n);
+  const nk = $('#newNick') ? $('#newNick').value.trim() : '';
+  const existed = !!profileByName(n);
+  const pr = ensureProfile(n, nk);
+  if (existed && nk && !pr.nick) { pr.nick = nk; saveProfiles(); }
   if (!S.players.some(p => nkey(p.name) === nkey(pr.name))) { if (S.players.length >= 6) { toast('Maximal 6 Spieler – Profil angelegt, aber nicht ausgewählt', 'warn'); renderAll(); return; } S.players.push({ name: pr.name, pid: pr.id }); }
   saveSetup(); renderAll();
 };
@@ -2475,6 +2568,15 @@ ACT.plShuffle = () => { for (let i = S.players.length - 1; i > 0; i--) { const j
 ACT.plClear = () => { S.players = []; saveSetup(); renderAll(); };
 ACT.startGame = () => { startGameFromSetup(); const p = $('#panel'); if (p) p.scrollTop = 0; window.scrollTo(0, 0); };
 ACT.profDetail = d => profileDetail(d.n);
+ACT.profEdit = d => profileEdit(d.n);
+ACT.pfShow = d => { S.pfSel = d.n; renderAll(); const e = $('#pfStats'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+ACT.pfCreate = () => {
+  const n = ($('#pfName') ? $('#pfName').value : '').trim().replace(/\s+/g, ' '), nk = ($('#pfNick') ? $('#pfNick').value : '').trim();
+  if (!n) { toast('Bitte einen Namen eingeben', 'info'); return; }
+  if (profileByName(n) && !profileByName(n).hidden) { toast('„' + n + '“ gibt es schon', 'warn'); return; }
+  const pr = ensureProfile(n, nk); if (nk && !pr.nick) { pr.nick = nk; saveProfiles(); }
+  renderAll(); toast('Profil „' + pr.name + '“ angelegt', 'ok');
+};
 ACT.rkKpi = d => { S.rk = Object.assign(S.rk || {}, { kpi: d.k }); renderAll(); };
 ACT.rkPer = d => { S.rk = Object.assign(S.rk || {}, { per: d.v }); renderAll(); };
 ACT.rkMin = d => { S.rk = Object.assign(S.rk || {}, { min: +d.v }); renderAll(); };
@@ -2519,7 +2621,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const f = ACT[b.dataset.act]; if (f) f(b.dataset, e);
 });
-document.addEventListener('keydown', e => { if (e.target && e.target.id === 'newName' && e.key === 'Enter') { e.preventDefault(); ACT.newPlayer(); } });
+document.addEventListener('keydown', e => { const id = e.target && e.target.id; if (e.key !== 'Enter') return; if (id === 'newName' || id === 'newNick') { e.preventDefault(); ACT.newPlayer(); } else if (id === 'pfName' || id === 'pfNick') { e.preventDefault(); ACT.pfCreate(); } });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.set) {
