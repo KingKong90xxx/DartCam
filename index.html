@@ -121,6 +121,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center}
 .pfbody{display:flex;flex-direction:column;gap:3px;min-width:0}.pfbody b{font-size:17px}.pfbody .row{margin-top:6px;gap:6px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.formgrid label{display:flex;flex-direction:column;gap:5px;font-size:14px}
 .okc{color:var(--accent)}.bright{align-items:center;gap:8px;width:100%}.bright input[type=range]{width:200px}
+.crop{display:flex;justify-content:center}.crop canvas{width:min(300px,80vw);height:auto;aspect-ratio:1;border-radius:12px;touch-action:none;cursor:grab;background:#000}.cropz{align-items:center;gap:10px}.cropz input{flex:1}
 .rkf{display:flex;flex-wrap:wrap;gap:6px}.rkf2{align-items:center;gap:6px}
 .chipbtn{border:1px solid var(--line);background:#121820;color:inherit;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}.chipbtn.sm{padding:5px 11px;font-size:13px;min-height:34px}.chipbtn.on{border-color:var(--accent);background:#173327;color:#dffbee;font-weight:600}
 .rklist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -191,6 +192,19 @@ main.zen .tsum,main.pip .tsum{font-size:34px;text-align:right}
 main.zen,main.pip{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-460%20-460%20920%20920%22%3E%3Cg%20opacity%3D%220.26%22%3E%3Ccircle%20r%3D%22420%22%20fill%3D%22none%22%20stroke%3D%22%233a4a5a%22%20stroke-width%3D%222%22/%3E%3Ccircle%20r%3D%22300%22%20fill%3D%22none%22%20stroke%3D%22%233a4a5a%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%226%2010%22/%3E%3Cg%20transform%3D%22rotate%28-38%29%20translate%28-200%200%29%22%3E%3Cg%3E%3Cpath%20d%3D%22M0%200%20L58%20-2.2%20L58%202.2%20Z%22%20fill%3D%22%23cfd6dd%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22-9%22%20width%3D%22112%22%20height%3D%2218%22%20rx%3D%227%22%20fill%3D%22%239aa6b2%22/%3E%3Cg%20stroke%3D%22%235b6672%22%20stroke-width%3D%222.2%22%3E%3Cline%20x1%3D%2274%22%20y1%3D%22-9%22%20x2%3D%2274%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2282%22%20y1%3D%22-9%22%20x2%3D%2282%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22-9%22%20x2%3D%2290%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2298%22%20y1%3D%22-9%22%20x2%3D%2298%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22106%22%20y1%3D%22-9%22%20x2%3D%22106%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22114%22%20y1%3D%22-9%22%20x2%3D%22114%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22122%22%20y1%3D%22-9%22%20x2%3D%22122%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22130%22%20y1%3D%22-9%22%20x2%3D%22130%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22138%22%20y1%3D%22-9%22%20x2%3D%22138%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22146%22%20y1%3D%22-9%22%20x2%3D%22146%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22154%22%20y1%3D%22-9%22%20x2%3D%22154%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22162%22%20y1%3D%22-9%22%20x2%3D%22162%22%20y2%3D%229%22/%3E%3C/g%3E%3Crect%20x%3D%22170%22%20y%3D%22-4.5%22%20width%3D%2288%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%233a4654%22/%3E%3Cpath%20d%3D%22M250%200%20L300%20-48%20L392%20-52%20L360%200%20L392%2052%20L300%2048%20Z%22%20fill%3D%22%232fbf86%22/%3E%3Cpath%20d%3D%22M250%200%20L392%20-52%20M250%200%20L392%2052%22%20stroke%3D%22%231d7f59%22%20stroke-width%3D%222%22%20fill%3D%22none%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28218%29%20translate%28-200%200%29%22%3E%3Cg%3E%3Cpath%20d%3D%22M0%200%20L58%20-2.2%20L58%202.2%20Z%22%20fill%3D%22%23cfd6dd%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22-9%22%20width%3D%22112%22%20height%3D%2218%22%20rx%3D%227%22%20fill%3D%22%239aa6b2%22/%3E%3Cg%20stroke%3D%22%235b6672%22%20stroke-width%3D%222.2%22%3E%3Cline%20x1%3D%2274%22%20y1%3D%22-9%22%20x2%3D%2274%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2282%22%20y1%3D%22-9%22%20x2%3D%2282%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22-9%22%20x2%3D%2290%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2298%22%20y1%3D%22-9%22%20x2%3D%2298%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22106%22%20y1%3D%22-9%22%20x2%3D%22106%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22114%22%20y1%3D%22-9%22%20x2%3D%22114%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22122%22%20y1%3D%22-9%22%20x2%3D%22122%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22130%22%20y1%3D%22-9%22%20x2%3D%22130%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22138%22%20y1%3D%22-9%22%20x2%3D%22138%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22146%22%20y1%3D%22-9%22%20x2%3D%22146%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22154%22%20y1%3D%22-9%22%20x2%3D%22154%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22162%22%20y1%3D%22-9%22%20x2%3D%22162%22%20y2%3D%229%22/%3E%3C/g%3E%3Crect%20x%3D%22170%22%20y%3D%22-4.5%22%20width%3D%2288%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%233a4654%22/%3E%3Cpath%20d%3D%22M250%200%20L300%20-48%20L392%20-52%20L360%200%20L392%2052%20L300%2048%20Z%22%20fill%3D%22%23e0573f%22/%3E%3Cpath%20d%3D%22M250%200%20L392%20-52%20M250%200%20L392%2052%22%20stroke%3D%22%239c3a2a%22%20stroke-width%3D%222%22%20fill%3D%22none%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") no-repeat 50% 58%/min(1100px,95vw) auto,radial-gradient(1200px 700px at 50% 35%,#14202b 0%,#0b0f14 70%);background-attachment:fixed,fixed;border-radius:0;min-height:calc(100vh - 60px)}
 main.zen .card,main.pip .card{background:rgba(14,19,25,.35);border-color:rgba(60,75,90,.35)}
 main.zen .pl,main.pip .pl{background:rgba(20,27,35,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+/* Viele Spieler: alles auf einen Bildschirm, ohne Scrollen */
+main.zen .pgrid.n4,main.pip .pgrid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+main.zen .pgrid.n5,main.zen .pgrid.n6,main.pip .pgrid.n5,main.pip .pgrid.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
+main.zen .pgrid.n4 .rem,main.pip .pgrid.n4 .rem{font-size:clamp(60px,8.5vw,120px)}
+main.zen .pgrid.n5 .rem,main.zen .pgrid.n6 .rem,main.pip .pgrid.n5 .rem,main.pip .pgrid.n6 .rem{font-size:clamp(50px,7vw,92px);line-height:1}
+main.zen .pgrid.n5 .rnd,main.zen .pgrid.n6 .rnd,main.zen .pgrid.n5 .stl,main.zen .pgrid.n6 .stl,main.zen .pgrid.n5 .vda,main.zen .pgrid.n6 .vda,main.pip .pgrid.n5 .rnd,main.pip .pgrid.n6 .rnd,main.pip .pgrid.n5 .stl,main.pip .pgrid.n6 .stl,main.pip .pgrid.n5 .vda,main.pip .pgrid.n6 .vda{display:none}
+main.zen .pgrid.n5 .plhead .nmw .nm,main.zen .pgrid.n6 .plhead .nmw .nm,main.zen .pgrid.n4 .plhead .nmw .nm{font-size:22px}
+main.zen .pgrid.n5 .plhead .pava,main.zen .pgrid.n6 .plhead .pava,main.zen .pgrid.n4 .plhead .pava{width:46px;height:46px}
+main.zen .pgrid.n5 .sb .chip,main.zen .pgrid.n6 .sb .chip,main.zen .pgrid.n5 .chip,main.zen .pgrid.n6 .chip{font-size:18px;padding:5px 2px}
+main.zen .pgrid.n5 .tsum,main.zen .pgrid.n6 .tsum{font-size:24px}
+main.zen .pgrid.n5 .chk,main.zen .pgrid.n6 .chk,main.zen .pgrid.n4 .chk{font-size:19px;padding:6px 10px;margin-top:6px}
+main.zen .pgrid.n5 .legs,main.zen .pgrid.n6 .legs{font-size:19px;padding:2px 8px}
+main.zen .pgrid.n5 .pl,main.zen .pgrid.n6 .pl{padding:8px 10px}
 main.zen .chk,main.pip .chk{font-size:26px;padding:10px 14px;margin-top:10px;display:flex;flex-direction:column;gap:2px}main.zen .chk span,main.pip .chk span{font-size:14px;color:#8fd9b6;text-transform:uppercase;letter-spacing:.08em}
 .chk.none{background:#2a2216;border-color:#6b531f;color:#f3d9a4}main.zen .chk.none span,main.pip .chk.none span{color:#e0b860}
 main.zen .plhead .pava,main.pip .plhead .pava{width:64px;height:64px;margin-right:10px}main.zen .plhead .pava i,main.pip .plhead .pava i{min-width:22px;height:22px;font-size:13px;line-height:22px;border-radius:11px}main.zen .plhead .pbadge,main.pip .plhead .pbadge{min-width:40px;height:40px;font-size:20px;border-radius:20px}
@@ -214,7 +228,7 @@ main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:29</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:40</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -2181,6 +2195,51 @@ function pAva(i, name, big) {
   const ph = photoOf(name); if (!ph) return pBadge(i);
   return '<span class="pava' + (big ? ' big' : '') + '" style="--pc:' + PCOL[i % 6] + '"><img src="' + ph + '" alt=""><i>' + (i + 1) + '</i></span>';
 }
+/* Zuschneiden: Bild im runden Rahmen verschieben (Finger/Maus) und zoomen (Regler, zwei Finger, Mausrad) */
+function loadImageFile(file) {
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => res(im); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Kein lesbares Bild')); }; im.src = u; });
+}
+function cropDialog(im) {
+  return new Promise(resolve => {
+    const V = 300, OUT = 192, iw = im.naturalWidth, ih = im.naturalHeight, minS = V / Math.min(iw, ih);
+    let s = minS, cx = iw / 2, cy = ih / 2;   // Maßstab und Bildmittelpunkt im Rahmen
+    const h = '<h3>Profilfoto zuschneiden</h3><div class="crop"><canvas id="cropCv" width="' + V + '" height="' + V + '" aria-label="Bild verschieben"></canvas></div>' +
+      '<div class="row mt cropz"><span class="small muted">Zoom</span><input type="range" id="cropZ" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></div>' +
+      '<p class="small muted center">Bild mit dem Finger verschieben, mit zwei Fingern oder dem Regler zoomen.</p>' +
+      '<div class="row wrap end mt"><button class="btn" id="cropNo">Abbrechen</button><button class="btn primary" id="cropOk">Übernehmen</button></div>';
+    modal(h, m => {
+      const cv = $('#cropCv', m), g = cv.getContext('2d'), z = $('#cropZ', m);
+      const clamp = () => { const half = V / 2 / s; cx = Math.max(half, Math.min(iw - half, cx)); cy = Math.max(half, Math.min(ih - half, cy)); };
+      const draw = () => {
+        clamp(); g.clearRect(0, 0, V, V);
+        g.drawImage(im, cx - V / 2 / s, cy - V / 2 / s, V / s, V / s, 0, 0, V, V);
+        g.save(); g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.rect(0, 0, V, V); g.arc(V / 2, V / 2, V / 2 - 4, 0, Math.PI * 2, true); g.fill('evenodd');
+        g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(V / 2, V / 2, V / 2 - 4, 0, Math.PI * 2); g.stroke(); g.restore();
+      };
+      const setZoom = f => { s = minS * Math.max(1, Math.min(4, f)); z.value = s / minS; draw(); };
+      const pts = new Map(); let pinch0 = null;
+      const scaleXY = () => V / cv.getBoundingClientRect().width;
+      cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), f: s / minS }; } e.preventDefault(); });
+      cv.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return; const old = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; setZoom(pinch0.f * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(1, pinch0.d)); return; }
+        const k = scaleXY() / s; cx -= (e.clientX - old[0]) * k; cy -= (e.clientY - old[1]) * k; draw();
+      });
+      const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(s / minS * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+      z.oninput = () => setZoom(+z.value);
+      $('#cropNo', m).onclick = () => { closeModal(); resolve(null); };
+      $('#cropOk', m).onclick = () => {
+        const c = document.createElement('canvas'); c.width = c.height = OUT; const x = c.getContext('2d');
+        x.drawImage(im, cx - V / 2 / s, cy - V / 2 / s, V / s, V / s, 0, 0, OUT, OUT);
+        closeModal(); resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      draw();
+    });
+  });
+}
 /* Foto verkleinern: quadratisch zugeschnitten, 192 px, JPEG – passt gut in den Browser-Speicher */
 function photoFromFile(file) {
   return new Promise((res, rej) => {
@@ -2255,7 +2314,7 @@ function renderPlay() {
   if (S.banner) h += '<div class="banner ' + S.banner.kind + '">' + esc(S.banner.text) + '</div>';
   if (ev.pendingPull && !S.banner) h += '<div class="banner pull">' + (ev.winner !== null ? 'Leg beendet – ' : 'Aufnahme komplett – ') + 'bitte Darts ziehen. Sobald die Scheibe leer ist, ist ' + esc(pshow(FLOW.expectedPlayerIdx())) + ' dran.</div>';
   else if (!ev.pendingPull && ev.winner === null && !S.banner) h += '<div class="banner turnnow">' + pAva(ev.cur, pname(ev.cur), true) + ' <b>' + esc(pshow(ev.cur)) + '</b>&nbsp;ist dran' + (ev.open ? ' – Dart ' + Math.min(3, ev.open.used + 1) + ' von 3' : '') + '</div>';
-  h += '<div class="pgrid">';
+  h += '<div class="pgrid n' + n + '">';
   g.players.forEach((pl, i) => {
     const isCur = ev.winner !== null ? ev.winner === i : ev.cur === i && !ev.pendingPull || (ev.pendingPull && ev.open && ev.open.p === i);
     const open = ev.open && ev.open.p === i ? ev.open : null;
@@ -2271,7 +2330,7 @@ function renderPlay() {
     h += '<div class="pl ' + (isCur ? 'cur ' : '') + (isWin ? 'win ' : '') + '">';
     h += '<div class="plhead">' + pAva(i, pname(i), true) + '<span class="nmw"><b class="nm">' + esc(pshow(i)) + '</b>' + (nickOf(pname(i)) ? '<span class="rn">' + esc(pname(i)) + '</span>' : '') + '</span>' + (leg.start === i ? '<span class="tag">Anwurf</span>' : '') + '<span class="legs" title="Gewonnene Legs">' + st[i].legsWon + '</span></div>';
     h += '<div class="rem' + (open && open.bust ? ' bust' : '') + '">' + ev.rem[i] + '</div>';
-    if (open && ev.rem[i] !== open.startRem && !open.bust) h += '<div class="small muted">vor der Aufnahme: ' + open.startRem + '</div>';
+    if (open && ev.rem[i] !== open.startRem && !open.bust) h += '<div class="small muted vda">vor der Aufnahme: ' + open.startRem + '</div>';
     if (!ev.inn[i]) h += '<div class="small warn-t">Double-In nötig</div>';
     h += '<div class="turn"><div class="chips">' + chips + '</div><div class="tsum ' + (open ? '' : 'dim') + '">' + (R ? (R.bust ? 'BUST' : 'Σ ' + R.score) : 'Σ –') + '</div></div>';
     h += '<div class="small muted rnd">' + (rr ? 'Runde ' + lastDone.n + ': <b>' + rr.score + '</b>' + (lastDone.winners.includes(i) ? ' <span class="crown">♛ Rundensieger</span>' : '') : 'Rundenwertung: –') + '</div>';
@@ -2351,16 +2410,21 @@ function profileEdit(pr) {
   if (!pr) return;
   const inGame = !!(S.game && S.game.players.some(p => nkey(p.name) === nkey(pr.name)));
   let h = '<h3>Profil bearbeiten</h3><div class="profhead">' + (pr.photo ? '<img class="profimg" src="' + pr.photo + '" alt="Profilfoto">' : '<span class="profimg none" aria-hidden="true">' + esc(pr.name.slice(0, 1).toUpperCase()) + '</span>') +
-    '<div><div class="row wrap"><button class="btn small primary" id="phPick">' + (pr.photo ? 'Foto ändern' : 'Foto hinzufügen') + '</button>' + (pr.photo ? '<button class="btn small ghost" id="phDel">Foto entfernen</button>' : '') + '</div><input type="file" id="phFile" accept="image/*" hidden><div class="small muted mt">Aufnehmen mit der Kamera oder aus der Galerie wählen.</div></div></div>';
+    '<div><div class="row wrap"><button class="btn small primary" id="phCamBtn">Foto aufnehmen</button><button class="btn small" id="phPick">Aus Galerie wählen</button>' + (pr.photo ? '<button class="btn small ghost" id="phDel">Foto entfernen</button>' : '') + '</div><input type="file" id="phFile" accept="image/*" hidden><input type="file" id="phCam" accept="image/*" capture="user" hidden><div class="small muted mt">„Foto aufnehmen“ öffnet direkt die Kamera des Tablets.</div></div></div>';
   h += '<div class="formgrid"><label>Name<input id="peName" type="text" maxlength="24" value="' + esc(pr.name) + '"' + (inGame ? ' disabled' : '') + '></label><label>Künstlername <span class="muted small">(wird im Spiel angezeigt)</span><input id="peNick" type="text" maxlength="24" value="' + esc(pr.nick || '') + '" placeholder="z. B. The Power"></label></div>';
   if (inGame) h += '<p class="small muted">Der Name lässt sich während eines laufenden Spiels mit diesem Spieler nicht ändern, Löschen ebenfalls nicht.</p>';
   h += '<div class="row wrap end mt"><button class="btn danger ghost" id="peDelete"' + (inGame ? ' disabled' : '') + '>Profil löschen</button><button class="btn ghost" id="peHide">' + (pr.hidden ? 'In der Auswahl wieder anzeigen' : 'In der Auswahl ausblenden') + '</button><button class="btn" data-close>Abbrechen</button><button class="btn primary" id="peSave">Speichern</button></div>';
   modal(h, m => {
-    const pk = $('#phPick', m), fi = $('#phFile', m), pd = $('#phDel', m);
-    pk.onclick = () => fi.click();
-    fi.onchange = async () => { const f = fi.files && fi.files[0]; if (!f) return;
-      try { pr.photo = await photoFromFile(f); saveProfiles(); closeModal(); renderAll(); profileEdit(pr); toast('Profilfoto gespeichert', 'ok'); }
-      catch (e) { toast(e.message || 'Foto konnte nicht übernommen werden', 'warn'); } };
+    const pk = $('#phPick', m), fi = $('#phFile', m), pd = $('#phDel', m), cb = $('#phCamBtn', m), ci = $('#phCam', m);
+    pk.onclick = () => fi.click(); cb.onclick = () => ci.click();
+    const take = async inp => { const f = inp.files && inp.files[0]; if (!f) return;
+      try {
+        const im = await loadImageFile(f);
+        const out = await cropDialog(im);
+        if (out) { pr.photo = out; saveProfiles(); renderAll(); toast('Profilfoto gespeichert', 'ok'); }
+        profileEdit(pr);
+      } catch (e) { toast(e.message || 'Foto konnte nicht übernommen werden', 'warn'); } };
+    fi.onchange = () => take(fi); ci.onchange = () => take(ci);
     if (pd) pd.onclick = () => { if (!confirm('Profilfoto von ' + pr.name + ' entfernen?')) return; delete pr.photo; saveProfiles(); closeModal(); renderAll(); profileEdit(pr); };
     $('#peSave', m).onclick = () => {
       const nn = $('#peName', m).value, nk = $('#peNick', m).value.trim();
