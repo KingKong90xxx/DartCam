@@ -211,6 +211,7 @@ main.zen .plhead .pava,main.pip .plhead .pava{width:64px;height:64px;margin-righ
 main.zen .plhead,main.pip .plhead{flex-wrap:wrap;row-gap:4px}main.zen .plhead .nmw,main.pip .plhead .nmw{flex:1 1 auto}main.zen .plhead .nm,main.pip .plhead .nm{white-space:normal;overflow:visible}
 main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px;padding:4px 12px;border-radius:10px;border-color:#3a4a5a}main.zen .legs::before,main.pip .legs::before{content:'Legs ';font-size:14px;font-family:Inter,system-ui,sans-serif;font-weight:600;color:var(--muted)}
 @media (max-width:1000px){main{grid-template-columns:1fr}#videoPane{position:static}.calgrid{grid-template-columns:1fr}}
+.locbox{border:1px solid var(--line,#2a3340);border-radius:10px;padding:10px 12px}.locbox select,.locbox input{min-width:200px;flex:1;width:auto}
 </style>
 </head>
 <body>
@@ -228,7 +229,7 @@ main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:47</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:55</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -1277,7 +1278,7 @@ const store = {
   get(k, d) { try { const v = storageOK ? localStorage.getItem(k) : mem[k]; return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { const s = JSON.stringify(v); if (storageOK) localStorage.setItem(k, s); else mem[k] = s; return true; } catch (e) { mem[k] = JSON.stringify(v); return false; } }
 };
-const KEY = { settings: 'dartcam.settings.v1', setup: 'dartcam.setup.v1', cal: 'dartcam.cal.v1', hist: 'dartcam.history.v1', proto: 'dartcam.protocol.v1', run: 'dartcam.running.v1', prof: 'dartcam.profiles.v1' };
+const KEY = { settings: 'dartcam.settings.v1', setup: 'dartcam.setup.v1', cal: 'dartcam.cal.v1', hist: 'dartcam.history.v1', proto: 'dartcam.protocol.v1', run: 'dartcam.running.v1', prof: 'dartcam.profiles.v1', locs: 'dartcam.locations.v1' };
 
 /* ---------- Einstellungen ---------- */
 const DEF = {
@@ -1561,6 +1562,23 @@ function loadCalForSource() {
   if (c && Math.abs(c.ar - V.W / V.H) < 0.02 && c.pts.length === 4) S.calPts = c.pts.map(p => [p[0] * V.W, p[1] * V.H]);
   else if (!S.calDirty) S.calPts = [];
 }
+/* Standorte: benannte Kalibrierungen für verschiedene Lokale/Halterungen */
+function locStore() { const d = store.get(KEY.locs, null); return d && Array.isArray(d.list) ? d : { cur: null, list: [] }; }
+function locSave(d) { store.set(KEY.locs, d); }
+function locSaveCurrent(name) {
+  name = String(name || '').trim(); if (!name || S.calPts.length !== 4 || !S.calOK) return false;
+  const d = locStore(), e = { name, pts: S.calPts.map(p => [p[0] / V.W, p[1] / V.H]), ar: V.W / V.H, ts: Date.now() };
+  const i = d.list.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+  if (i >= 0) d.list[i] = e; else d.list.push(e);
+  d.cur = name; locSave(d); return i >= 0 ? 'upd' : 'new';
+}
+function locApply(name) {
+  const d = locStore(), e = d.list.find(x => x.name === name); if (!e || !S.src.active) return 'none';
+  if (Math.abs(e.ar - V.W / V.H) > 0.02) return 'ar';
+  S.calPts = e.pts.map(p => [p[0] * V.W, p[1] * V.H]); S.calMode = false; S.refOK = false;
+  d.cur = name; locSave(d); onCalChange(); VC.reset(); return 'ok';
+}
+function locDelete(name) { const d = locStore(); d.list = d.list.filter(x => x.name !== name); if (d.cur === name) d.cur = null; locSave(d); }
 function recomputeCal() {
   S.calOK = false; V.roi = null; V.calErr = null;
   if (S.calPts.length !== 4) return;
@@ -2132,6 +2150,12 @@ function calCardHTML() {
     h += '<div class="note ' + (ppm < 0.6 ? 'warn' : 'ok') + '">Auflösung auf der Scheibe: <b>' + ppm.toFixed(2).replace('.', ',') + ' px/mm</b> (Triple-Ring ca. ' + tri.toFixed(1).replace('.', ',') + ' px breit)' + (ppm < 0.6 ? ' – zu klein: Handy näher an die Scheibe oder höhere Kamera-Auflösung wählen.' : ppm < 0.9 ? ' – geht, aber knapp; näher heranrücken verbessert die Treffergenauigkeit.' : '.') + '</div>';
   }
   h += '<div class="row wrap mt"><button class="btn ' + (S.calMode ? 'primary' : '') + '" data-act="calToggle">' + (S.calMode ? 'Fertig' : (n ? 'Punkte anpassen' : 'Punkte setzen')) + '</button>' + (n ? '<button class="btn ghost" data-act="calReset">Zurücksetzen</button>' : '') + (S.src.kind === 'sim' ? '<button class="btn" data-act="calSim">Automatisch (Simulator)</button>' : '') + '</div>';
+  { const d = locStore(), cur = d.list.some(x => x.name === d.cur) ? d.cur : null;
+    h += '<div class="locbox mt"><b>Standort</b>' + (cur ? ' <span class="muted">· aktuell: ' + esc(cur) + '</span>' : '') + '<p class="muted small">Steht das Handy fix in einer Halterung, speicherst du die Kalibrierung einmal je Standort und übernimmst sie später mit einem Tipp. Danach nur noch das Gitter prüfen und das Referenzbild aufnehmen.</p>';
+    if (d.list.length) h += '<div class="row wrap"><select id="locSel">' + d.list.map(x => '<option' + (x.name === cur ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select><button class="btn primary" data-act="locApply">Kalibrierung übernehmen</button><button class="btn danger ghost" data-act="locDel">Standort löschen</button></div>';
+    else h += '<p class="muted small">Noch kein Standort gespeichert.</p>';
+    if (ok) h += '<div class="row wrap mt"><input type="text" id="locName" maxlength="40" placeholder="Name, z. B. Keller oder Vereinsheim" value="' + esc(cur || '') + '"><button class="btn" data-act="locSave">Als Standort speichern</button></div>';
+    h += '</div>'; }
   if (ok) h += '<div class="refbox mt"><b>Referenzbild:</b> ' + (S.refOK ? '<span class="ok-t">aufgenommen ✓</span>' : '<span class="warn-t">fehlt</span>') + '<p class="muted small">Scheibe leer, keine Hand im Bild, dann aufnehmen. Wird nach jedem Ziehen der Darts automatisch aufgefrischt.</p><button class="btn ' + (S.refOK ? '' : 'primary') + '" data-act="refCapture">' + (S.refOK ? 'Referenz neu aufnehmen' : 'Referenzbild aufnehmen (Scheibe leer)') + '</button></div>';
   return h + '</section>';
 }
@@ -2559,7 +2583,7 @@ function renderHelp() {
     '<h3>Scheibe einrichten</h3><ol>' +
     '<li><b>Handy montieren:</b> Querformat, fest, möglichst mittig und frontal vor der Scheibe. Die ganze Scheibe inklusive Doppelring muss im Bild sein, so groß wie möglich. Automatisches Drehen am Handy ausschalten.</li>' +
     '<li><b>Kalibrieren:</b> Am Tablet vier Punkte am äußeren Rand des Doppelrings antippen (20|1, 6|10, 3|19, 11|14). Der Punkt liegt etwas über dem Finger, die Lupe zeigt die Stelle, mit den Pfeilen justierst du fein nach. Raster prüfen.</li>' +
-    '<li><b>Referenzbild:</b> Bei leerer Scheibe aufnehmen. Danach muss das Handy an seinem Platz bleiben.</li></ol>' +
+    '<li><b>Referenzbild:</b> Bei leerer Scheibe aufnehmen. Danach muss das Handy an seinem Platz bleiben.</li><li><b>Standort speichern:</b> Mit fixer Halterung die Kalibrierung unter einem Namen speichern (z. B. Keller, Vereinsheim). Beim nächsten Mal den Standort wählen, <b>Kalibrierung übernehmen</b>, Gitter kurz prüfen und nur das Referenzbild neu aufnehmen.</li></ol>' +
     '<h3>Spiel starten</h3><ol>' +
     '<li>Auf der Startseite die gespeicherten Spieler antippen. Die Reihenfolge ist die Wurfreihenfolge, mit ▲▼ änderst du sie.</li>' +
     '<li>Spielmodus wählen (301/501/701, Double-Out usw.) und <b>Spiel starten</b>.</li>' +
@@ -2644,6 +2668,9 @@ ACT.calToggle = () => { S.calMode = !S.calMode; if (!S.calMode && S.calPts.lengt
 ACT.calSel = d => { S.calSel = +d.i; renderCalPanel(); };
 ACT.calNudge = d => { const n = S.calPts.length; if (!n) return; const i = S.calSel != null && S.calSel < n ? S.calSel : n - 1; const k = V.canvas ? V.W / V.canvas.getBoundingClientRect().width : 1; S.calPts[i] = [S.calPts[i][0] + (+d.dx) * 0.6 * k, S.calPts[i][1] + (+d.dy) * 0.6 * k]; onCalChange(); };
 ACT.calReset = () => { S.calPts = []; S.calMode = true; recomputeCal(); saveCal(); VC.reset(); renderAll(); };
+ACT.locSave = () => { const n = ($('#locName') || {}).value || ''; if (!n.trim()) { toast('Bitte einen Namen für den Standort eingeben.', 'warn'); return; } const r = locSaveCurrent(n); if (!r) { toast('Erst vollständig kalibrieren.', 'warn'); return; } toast(r === 'upd' ? 'Standort „' + n.trim() + '“ aktualisiert.' : 'Standort „' + n.trim() + '“ gespeichert.', 'ok'); renderCalPanel(); };
+ACT.locApply = () => { const n = ($('#locSel') || {}).value; const r = locApply(n); if (r === 'ar') toast('Dieser Standort wurde mit einem anderen Bildformat gespeichert – bitte neu kalibrieren.', 'warn'); else if (r === 'ok') { toast('Kalibrierung „' + n + '“ übernommen. Gitter prüfen, dann Referenzbild aufnehmen.', 'ok'); log('info', 'Kalibrierung', 'Standort übernommen', { standort: n }); } renderAll(); };
+ACT.locDel = () => { const n = ($('#locSel') || {}).value; if (!n || !confirm('Standort „' + n + '“ wirklich löschen?\n\nDie aktuelle Kalibrierung im Bild bleibt bestehen.')) return; locDelete(n); renderCalPanel(); };
 ACT.calSim = () => { S.calPts = SIM.calibPoints(); S.calMode = false; onCalChange(); log('info', 'Kalibrierung', 'Simulator automatisch kalibriert'); renderAll(); };
 ACT.refCapture = () => {
   if (S.src.kind === 'remote' && AEX.state === 'run') { AEX.thenRef = true; toast('Belichtung wird noch eingestellt – die Referenz wird danach automatisch aufgenommen', 'info', 5000); return; }
