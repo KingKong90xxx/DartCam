@@ -192,7 +192,7 @@ main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}ma
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 13:20</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 14:59</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -2695,10 +2695,10 @@ function gathered(pc, ms) {
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } });
   });
 }
-function linkClose() {
+function linkClose(keepScan) {
   clearTimeout(LINK.warnT); LINK.lost = false;
   if (LINK.scanStop) { try { LINK.scanStop(); } catch (e) { } LINK.scanStop = null; }
-  if (LINK.scanStream) { LINK.scanStream.getTracks().forEach(t => t.stop()); LINK.scanStream = null; }
+  if (!keepScan && LINK.scanStream) { LINK.scanStream.getTracks().forEach(t => t.stop()); LINK.scanStream = null; }
   const pc = LINK.pc, dc = LINK.dc; LINK.pc = null; LINK.dc = null; LINK.stream = null;
   try { dc && dc.close(); } catch (e) { } try { pc && pc.close(); } catch (e) { }
 }
@@ -2731,7 +2731,7 @@ function dcSend(o) { try { if (LINK.dc && LINK.dc.readyState === 'open') { LINK.
 
 /* ---------- Tablet-Seite: Angebot erzeugen, Antwort annehmen, Bild als Quelle ---------- */
 async function linkCreateOffer() {
-  linkClose();
+  linkClose(true);   // Tablet-Kamera offen lassen: zum Scannen und damit Chrome echte WLAN-Adressen verwendet
   const pc = newPC(); LINK.pc = pc;
   const tr = pc.addTransceiver('video', { direction: 'recvonly' }); preferVP8(tr, false);
   const dc = pc.createDataChannel('ctl'); LINK.dc = dc;
@@ -2848,7 +2848,9 @@ function pageUrl() { return location.href.split('#')[0] + '#kamera'; }
 async function pairOpen() {
   LINK.ui = 'prep'; LINK.msg = ''; renderPair();
   // Kamerafreigabe des Tablets: nötig zum Scannen und sorgt dafür, dass Chrome echte lokale Adressen verwendet
-  try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) LINK.scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); } catch (e) { }
+  if (LINK.scanStream) { LINK.scanStream.getTracks().forEach(t => t.stop()); LINK.scanStream = null; }
+  LINK.camErr = '';
+  try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) LINK.scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); } catch (e) { LINK.camErr = e && e.name === 'NotAllowedError' ? 'Kamera in Chrome nicht erlaubt' : (e && e.message) || 'Kamera nicht verfügbar'; }
   try { await linkCreateOffer(); LINK.ui = 'offer'; } catch (e) { LINK.ui = 'error'; LINK.msg = 'Kopplung konnte nicht gestartet werden: ' + e.message; }
   renderPair();
 }
@@ -2871,7 +2873,7 @@ function renderPair() {
   let right = '';
   if (st === 'prep') right = '<div class="pairmsg">Bereite die Kopplung vor …<br><span class="muted small">Wenn der Browser nach der Kamera fragt: erlauben (wird zum Scannen gebraucht).</span></div>';
   else if (st === 'offer') right = '<canvas id="qrOffer" class="qrc"></canvas><div class="row mt wrap center"><button class="btn primary big" data-act="pairToScan">Weiter: Antwort scannen</button></div>' + pasteBox('pairPaste', 'Ohne Scan: Antwort-Code einfügen') + codeBox(LINK.code, 'Ohne Scan: Code kopieren');
-  else if (st === 'scan') right = (!LINK.scanStream ? '<div class="note warn">Die Kamera des Tablets ist nicht freigegeben – bitte den Code unten einfügen.</div>' : scanSupported() ? '<video id="pairVideo" class="scanv" playsinline muted></video><div class="muted small center mt">Tablet-Kamera auf den QR-Code des Handys halten</div>' : '<div class="note warn">Dieser Browser kann keine QR-Codes lesen – bitte den Code unten einfügen.</div>') + '<div class="row mt wrap center"><button class="btn" data-act="pairToOffer">Zurück zum Tablet-Code</button></div>' + pasteBox('pairPaste', 'Ohne Scan: Antwort-Code einfügen');
+  else if (st === 'scan') right = (!LINK.scanStream ? '<div class="note warn">Die Kamera des Tablets ist nicht verfügbar' + (LINK.camErr ? ' (' + esc(LINK.camErr) + ')' : '') + '. Tippe auf „Kopplung neu starten“ und erlaube die Kamera – oder füge den Code unten ein.</div><div class="row mt center"><button class="btn primary" data-act="pairOpen">Kopplung neu starten</button></div>' : scanSupported() ? '<video id="pairVideo" class="scanv" playsinline muted></video><div class="muted small center mt">Tablet-Kamera auf den QR-Code des Handys halten</div>' : '<div class="note warn">Dieser Browser kann keine QR-Codes lesen – bitte den Code unten einfügen.</div>') + '<div class="row mt wrap center"><button class="btn" data-act="pairToOffer">Zurück zum Tablet-Code</button></div>' + pasteBox('pairPaste', 'Ohne Scan: Antwort-Code einfügen');
   else if (st === 'connecting') right = '<div class="pairmsg">Verbinde mit dem Handy …</div>';
   else if (st === 'error') right = '<div class="note bad">' + esc(LINK.msg) + '</div><div class="row mt wrap center"><button class="btn primary" data-act="pairOpen">Nochmal von vorn</button></div>';
   el.innerHTML = '<div class="pairbox"><div class="pairhead"><h2>Handy als Kamera koppeln</h2><button class="btn" data-act="pairClose">Abbrechen</button></div><div class="pairgrid"><div class="pairleft">' + left + '<p class="muted small">Das Video geht direkt vom Handy ans Tablet (gleiches WLAN), es wird nichts ins Internet hochgeladen.</p></div><div class="pairright">' + right + '</div></div></div>';
