@@ -163,7 +163,7 @@ main.zen .pbadge{min-width:34px;height:34px;font-size:18px;border-radius:17px}
 body.camrole{background:#080b10}#camRole{display:none;min-height:100vh;padding:14px}.crbox{max-width:680px;margin:0 auto}
 .nudge{align-items:center}.nudgepad{display:inline-flex;gap:4px;margin-left:auto}
 #view.cal{touch-action:none;cursor:crosshair}
-main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}main.zen .rem{font-size:clamp(80px,13vw,170px)}main.zen .pgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}main.zen .chip{font-size:20px;padding:6px 12px}main.zen .tsum{font-size:30px}main.zen .nm{font-size:22px}
+main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}main.zen .rem{font-size:clamp(80px,13vw,170px)}main.zen .pgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}main.zen .chip{font-size:20px;padding:6px 12px}main.zen .tsum{font-size:30px}main.zen .nm{font-size:22px}
 @media (pointer:coarse){
   .btn{padding:11px 16px;min-height:44px}.btn.small{padding:8px 13px;min-height:40px;font-size:13px}.btn.big{min-height:54px}
   .tab{padding:12px 14px;min-height:44px}
@@ -175,6 +175,27 @@ main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}ma
 }
 @media (max-width:760px){.pairgrid{grid-template-columns:1fr}}
 @media (min-width:1001px) and (max-width:1400px){main{grid-template-columns:minmax(380px,1.15fr) minmax(360px,1fr)}.rem{font-size:54px}}
+#pipBtn{display:none}
+main.pip{grid-template-columns:1fr}
+main.pip #videoPane{position:fixed;left:12px;bottom:24px;top:auto;width:min(300px,32vw);z-index:40;background:#000;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+main.pip #pills,main.pip #srcBar,main.pip #simPanel{display:none}
+main.pip .vwrap{border-radius:0}
+main.pip #pipBtn{display:inline-flex;position:absolute;right:6px;top:6px;z-index:2;min-height:34px;padding:5px 10px;background:rgba(10,14,20,.8)}
+main.pip #panel{padding-bottom:180px}
+main.pip .rem{font-size:clamp(80px,13vw,170px)}main.pip .plhead .nmw .nm{font-size:30px}main.pip .pgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+main.zen .banner.turnnow,main.pip .banner.turnnow{font-size:28px;padding:14px 18px}main.zen .banner,main.pip .banner{font-size:20px}
+main.zen .turn,main.pip .turn{flex-direction:column;align-items:stretch;gap:8px}
+main.zen .turn .chips,main.pip .turn .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+main.zen .sb .chip,main.pip .sb .chip{font-size:24px;padding:8px 4px;justify-content:center;min-width:0;text-align:center}
+main.zen .tsum,main.pip .tsum{font-size:34px;text-align:right}
+main.zen,main.pip{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-460%20-460%20920%20920%22%3E%3Cg%20opacity%3D%220.26%22%3E%3Ccircle%20r%3D%22420%22%20fill%3D%22none%22%20stroke%3D%22%233a4a5a%22%20stroke-width%3D%222%22/%3E%3Ccircle%20r%3D%22300%22%20fill%3D%22none%22%20stroke%3D%22%233a4a5a%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%226%2010%22/%3E%3Cg%20transform%3D%22rotate%28-38%29%20translate%28-200%200%29%22%3E%3Cg%3E%3Cpath%20d%3D%22M0%200%20L58%20-2.2%20L58%202.2%20Z%22%20fill%3D%22%23cfd6dd%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22-9%22%20width%3D%22112%22%20height%3D%2218%22%20rx%3D%227%22%20fill%3D%22%239aa6b2%22/%3E%3Cg%20stroke%3D%22%235b6672%22%20stroke-width%3D%222.2%22%3E%3Cline%20x1%3D%2274%22%20y1%3D%22-9%22%20x2%3D%2274%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2282%22%20y1%3D%22-9%22%20x2%3D%2282%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22-9%22%20x2%3D%2290%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2298%22%20y1%3D%22-9%22%20x2%3D%2298%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22106%22%20y1%3D%22-9%22%20x2%3D%22106%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22114%22%20y1%3D%22-9%22%20x2%3D%22114%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22122%22%20y1%3D%22-9%22%20x2%3D%22122%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22130%22%20y1%3D%22-9%22%20x2%3D%22130%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22138%22%20y1%3D%22-9%22%20x2%3D%22138%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22146%22%20y1%3D%22-9%22%20x2%3D%22146%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22154%22%20y1%3D%22-9%22%20x2%3D%22154%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22162%22%20y1%3D%22-9%22%20x2%3D%22162%22%20y2%3D%229%22/%3E%3C/g%3E%3Crect%20x%3D%22170%22%20y%3D%22-4.5%22%20width%3D%2288%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%233a4654%22/%3E%3Cpath%20d%3D%22M250%200%20L300%20-48%20L392%20-52%20L360%200%20L392%2052%20L300%2048%20Z%22%20fill%3D%22%232fbf86%22/%3E%3Cpath%20d%3D%22M250%200%20L392%20-52%20M250%200%20L392%2052%22%20stroke%3D%22%231d7f59%22%20stroke-width%3D%222%22%20fill%3D%22none%22/%3E%3C/g%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28218%29%20translate%28-200%200%29%22%3E%3Cg%3E%3Cpath%20d%3D%22M0%200%20L58%20-2.2%20L58%202.2%20Z%22%20fill%3D%22%23cfd6dd%22/%3E%3Crect%20x%3D%2258%22%20y%3D%22-9%22%20width%3D%22112%22%20height%3D%2218%22%20rx%3D%227%22%20fill%3D%22%239aa6b2%22/%3E%3Cg%20stroke%3D%22%235b6672%22%20stroke-width%3D%222.2%22%3E%3Cline%20x1%3D%2274%22%20y1%3D%22-9%22%20x2%3D%2274%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2282%22%20y1%3D%22-9%22%20x2%3D%2282%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22-9%22%20x2%3D%2290%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%2298%22%20y1%3D%22-9%22%20x2%3D%2298%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22106%22%20y1%3D%22-9%22%20x2%3D%22106%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22114%22%20y1%3D%22-9%22%20x2%3D%22114%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22122%22%20y1%3D%22-9%22%20x2%3D%22122%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22130%22%20y1%3D%22-9%22%20x2%3D%22130%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22138%22%20y1%3D%22-9%22%20x2%3D%22138%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22146%22%20y1%3D%22-9%22%20x2%3D%22146%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22154%22%20y1%3D%22-9%22%20x2%3D%22154%22%20y2%3D%229%22/%3E%3Cline%20x1%3D%22162%22%20y1%3D%22-9%22%20x2%3D%22162%22%20y2%3D%229%22/%3E%3C/g%3E%3Crect%20x%3D%22170%22%20y%3D%22-4.5%22%20width%3D%2288%22%20height%3D%229%22%20rx%3D%223%22%20fill%3D%22%233a4654%22/%3E%3Cpath%20d%3D%22M250%200%20L300%20-48%20L392%20-52%20L360%200%20L392%2052%20L300%2048%20Z%22%20fill%3D%22%23e0573f%22/%3E%3Cpath%20d%3D%22M250%200%20L392%20-52%20M250%200%20L392%2052%22%20stroke%3D%22%239c3a2a%22%20stroke-width%3D%222%22%20fill%3D%22none%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E") no-repeat 50% 58%/min(1100px,95vw) auto,radial-gradient(1200px 700px at 50% 35%,#14202b 0%,#0b0f14 70%);background-attachment:fixed,fixed;border-radius:0;min-height:calc(100vh - 60px)}
+main.zen .card,main.pip .card{background:rgba(14,19,25,.35);border-color:rgba(60,75,90,.35)}
+main.zen .pl,main.pip .pl{background:rgba(20,27,35,.62);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+main.zen .chk,main.pip .chk{font-size:26px;padding:10px 14px;margin-top:10px;display:flex;flex-direction:column;gap:2px}main.zen .chk span,main.pip .chk span{font-size:14px;color:#8fd9b6;text-transform:uppercase;letter-spacing:.08em}
+.chk.none{background:#2a2216;border-color:#6b531f;color:#f3d9a4}main.zen .chk.none span,main.pip .chk.none span{color:#e0b860}
+main.zen .plhead .pava,main.pip .plhead .pava{width:64px;height:64px;margin-right:10px}main.zen .plhead .pava i,main.pip .plhead .pava i{min-width:22px;height:22px;font-size:13px;line-height:22px;border-radius:11px}main.zen .plhead .pbadge,main.pip .plhead .pbadge{min-width:40px;height:40px;font-size:20px;border-radius:20px}
+main.zen .plhead,main.pip .plhead{flex-wrap:wrap;row-gap:4px}main.zen .plhead .nmw,main.pip .plhead .nmw{flex:1 1 auto}main.zen .plhead .nm,main.pip .plhead .nm{white-space:normal;overflow:visible}
+main.zen .legs,main.pip .legs{white-space:nowrap;margin-left:auto;font-size:24px;padding:4px 12px;border-radius:10px;border-color:#3a4a5a}main.zen .legs::before,main.pip .legs::before{content:'Legs ';font-size:14px;font-family:Inter,system-ui,sans-serif;font-weight:600;color:var(--muted)}
 @media (max-width:1000px){main{grid-template-columns:1fr}#videoPane{position:static}.calgrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -185,7 +206,7 @@ main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}ma
 <main id="main">
   <section id="videoPane">
     <div id="pills"></div>
-    <div class="vwrap"><canvas id="view" width="960" height="540"></canvas><canvas id="loupe" width="150" height="150"></canvas></div>
+    <button id="pipBtn" class="btn small" data-act="pipToggle"></button><div class="vwrap"><canvas id="view" width="960" height="540"></canvas><canvas id="loupe" width="150" height="150"></canvas></div>
     <div id="srcBar" class="mt"></div>
     <div id="simPanel"></div>
   </section>
@@ -193,7 +214,7 @@ main.zen{grid-template-columns:1fr}main.zen #videoPane{display:none!important}ma
 </main>
 <div id="camRole"></div>
 <div id="toasts"></div>
-<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:08</div>
+<div id="buildTag" aria-label="Version">Stand 19.12.2026 15:29</div>
 <div id="modal"></div>
 <script>
 /* ===========================================================
@@ -1251,11 +1272,13 @@ const DEF = {
   stableMs: 450,    // Ruhezeit bis zur Auswertung
   confirmMs: 300,   // Bestätigungszeit (gleiches Ergebnis noch einmal sehen)
   minAreaK: 1, maxAreaK: 1, rctx: 300, tipOffset: 0, tipTol: 3, hyst: 0.5,
-  procW: 960, shadow: true, sound: true, checkout: true, autoAssign: false,
+  procW: 1920, shadow: true, sound: true, checkout: true, autoAssign: false,
   mirror: false, rot: 0, satMin: 0.32, showMask: false, diag: false
 };
 const SET = Object.assign({}, DEF, store.get(KEY.settings, {}));
 const saveSettings = () => store.set(KEY.settings, SET);
+// Standard: volle Auflösung 1920 auswerten (einmalig auch für bestehende Einstellungen)
+if (!SET.mig1920) { SET.procW = 1920; SET.mig1920 = true; saveSettings(); }
 
 /* ---------- Zustand ---------- */
 const S = {
@@ -1787,7 +1810,7 @@ let lastPills = '';
 function updateStatus() {
   const el = $('#pills'); if (!el) return;
   const st = [];
-  st.push(['cam', S.src.kind === 'none' ? 'Keine Quelle' : (S.src.kind === 'sim' ? 'Simulator' : S.src.kind === 'video' ? 'Testvideo' : S.src.kind === 'remote' ? 'Handy-Kamera' : 'Kamera') + ' · ' + V.W + '×' + V.H + ' · ' + fmt0(V.fps) + ' fps', S.src.active ? 'ok' : 'off']);
+  st.push(['cam', S.src.kind === 'none' ? 'Keine Quelle' : (S.src.kind === 'sim' ? 'Simulator' : S.src.kind === 'video' ? 'Testvideo' : S.src.kind === 'remote' ? 'Handy-Kamera' : 'Kamera') + (S.src.kind === 'remote' && V.video.videoWidth ? ' · Empfang ' + V.video.videoWidth + '×' + V.video.videoHeight : '') + ' · Auswertung ' + V.W + '×' + V.H + ' · ' + fmt0(V.fps) + '/s', S.src.active ? 'ok' : 'off']);
   st.push(['cal', S.calOK ? 'Kalibriert' + (V.ppm ? ' · ' + V.ppm.toFixed(2).replace('.', ',') + ' px/mm' : '') : 'Nicht kalibriert', S.calOK ? (V.ppm < 0.6 ? 'warn' : 'ok') : 'bad']);
   st.push(['ref', S.refOK ? 'Referenz ✓' : 'Keine Referenz', S.refOK ? 'ok' : 'bad']);
   const stCls = VC.state === 'Bereit' ? 'ok' : (VC.state === 'Störung' ? 'bad' : 'warn');
@@ -1958,7 +1981,7 @@ function startGame(first) {
 function bannerSet(kind, text) { S.banner = { kind: kind, text: text, t: Date.now() }; }
 function roundText(r) {
   if (!r.winners.length) return 'Runde ' + r.n + ': keine Punkte';
-  return 'Runde ' + r.n + ': ' + (r.winners.length > 1 ? 'Gleichstand ' : '') + r.winners.map(pname).join(' & ') + ' (' + r.best + ')';
+  return 'Runde ' + r.n + ': ' + (r.winners.length > 1 ? 'Gleichstand ' : '') + r.winners.map(pshow).join(' & ') + ' (' + r.best + ')';
 }
 function playDart(dart, det, ent) {
   const g = S.game, n = S.players.length;
@@ -2253,7 +2276,8 @@ function renderPlay() {
     h += '<div class="turn"><div class="chips">' + chips + '</div><div class="tsum ' + (open ? '' : 'dim') + '">' + (R ? (R.bust ? 'BUST' : 'Σ ' + R.score) : 'Σ –') + '</div></div>';
     h += '<div class="small muted rnd">' + (rr ? 'Runde ' + lastDone.n + ': <b>' + rr.score + '</b>' + (lastDone.winners.includes(i) ? ' <span class="crown">♛ Rundensieger</span>' : '') : 'Rundenwertung: –') + '</div>';
     h += '<div class="small muted stl">Ø ' + fmt1(st[i].avg) + ' · Best ' + st[i].best + ' · 180er ' + st[i].n180 + '</div>';
-    if (chk) h += '<div class="chk">Checkout: <b>' + chk.join(' · ') + '</b></div>';
+    if (chk) h += '<div class="chk"><span>Checkout</span> <b>' + chk.join(' · ') + '</b></div>';
+    else if (SET.checkout && ev.winner === null && ev.inn[i] && !(open && open.complete) && ev.rem[i] <= (g.cfg.out === 'double' ? 170 : 180) && ev.rem[i] > 1) h += '<div class="chk none"><span>Checkout</span> <b>' + (dartsLeft < 3 ? 'mit ' + dartsLeft + (dartsLeft === 1 ? ' Dart' : ' Darts') + ' nicht möglich' : 'nicht möglich') + '</b></div>';
     h += '</div>';
   });
   h += '</div>';
@@ -2501,8 +2525,13 @@ function renderPanel() {
   const showVideo = ['spiel', 'diagnose', 'einstellungen'].includes(S.tab);
   $('#videoPane').style.display = showVideo ? '' : 'none';
   $('#main').classList.toggle('single', !showVideo);
-  $('#main').classList.toggle('zen', !!S.zen && S.tab === 'spiel' && S.phase === 'play');
-  const zb = $('#zenBtn'); if (zb) zb.textContent = S.zen ? 'Bild zeigen' : 'Großanzeige';
+  // Im Spiel: große Punkteanzeige für Distanz; das Kamerabild läuft im Hintergrund weiter (Auswertung)
+  // und wird nur bei Bedarf klein eingeblendet.
+  const inPlay = S.tab === 'spiel' && S.phase === 'play';
+  $('#main').classList.toggle('zen', inPlay && !S.showCam);
+  $('#main').classList.toggle('pip', inPlay && !!S.showCam);
+  const pb = $('#pipBtn'); if (pb) pb.textContent = 'Ausblenden';
+  const zb = $('#zenBtn'); if (zb) { zb.style.display = S.tab === 'spiel' && S.phase === 'play' ? '' : 'none'; zb.textContent = S.showCam ? 'Kamerabild ausblenden' : 'Kamerabild zeigen'; }
   if (S.tab === 'spiel') h = S.phase === 'setup' ? renderSetup() : (S.game ? renderPlay() : renderSetup());
   else if (S.tab === 'statistik') h = renderStats();
   else if (S.tab === 'profile') h = renderProfiles();
@@ -2530,7 +2559,9 @@ function openEdit(ti, di, mode) {
     const del = $('[data-del]', m); if (del) del.onclick = () => { closeModal(); applyDartEdit(ti, di, null, 'edit'); };
   });
 }
-ACT.zen = () => { S.zen = !S.zen; renderAll(); };
+ACT.pipToggle = () => { S.showCam = false; renderAll(); };
+ACT.zen = () => { S.showCam = !S.showCam; renderAll(); };
+ACT.zenOld = () => { S.zen = !S.zen; renderAll(); };
 ACT.fs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { toast('Vollbild nicht möglich', 'warn'); } };
 ACT.tab = d => { S.tab = d.t; renderAll(); };
 ACT.camStart = () => { const sel = $('#devSel'); startCamera(sel && sel.value || undefined); };
@@ -2742,14 +2773,49 @@ async function autoTrack(tr) {
   if (c.whiteBalanceMode && c.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
   try { await tr.applyConstraints({ advanced: [adv] }); return true; } catch (e) { return false; }
 }
+/* Mittlere Helligkeit des aktuellen Kamerabilds (für die Kontrolle beim Festhalten) */
+async function trackLum(tr) {
+  try {
+    let v = trackLum.v; if (!v) { v = trackLum.v = document.createElement('video'); v.muted = true; v.playsInline = true; }
+    if (!v.srcObject || v.srcObject.getVideoTracks()[0] !== tr) { v.srcObject = new MediaStream([tr]); await v.play().catch(() => { }); }
+    for (let i = 0; i < 20 && v.readyState < 2; i++) await new Promise(r => setTimeout(r, 50));
+    const c = trackLum.c || (trackLum.c = document.createElement('canvas')); c.width = 64; c.height = 36;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, 64, 36);
+    const d = x.getImageData(0, 0, 64, 36).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    return s / (d.length / 4);
+  } catch (e) { return null; }
+}
+/* Belichtung, Fokus und Weißabgleich festhalten – mit den AKTUELLEN Werten.
+   Viele Handys springen bei „manuell“ ohne Werte auf eine Standard-Belichtung (Bild plötzlich dunkel).
+   Deshalb: aktuelle Werte übernehmen, danach Helligkeit prüfen, und falls sie trotzdem springt,
+   die Belichtung automatisch (mit der eingestellten Korrektur) weiterlaufen lassen. */
+LINK._lockTrack = (t) => lockTrack(t);
 async function lockTrack(tr) {
   if (!tr || !tr.getCapabilities) return { ok: [], err: 'Keine echte Kamera' };
-  const caps = tr.getCapabilities(), adv = {}, ok = [];
-  if (caps.exposureMode && caps.exposureMode.includes('manual')) { adv.exposureMode = 'manual'; ok.push('Belichtung'); }
-  if (caps.focusMode && caps.focusMode.includes('manual')) { adv.focusMode = 'manual'; ok.push('Fokus'); }
-  if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual')) { adv.whiteBalanceMode = 'manual'; ok.push('Weißabgleich'); }
-  if (!ok.length) return { ok, err: 'Die Kamera lässt keine Sperre über den Browser zu' };
-  try { await tr.applyConstraints({ advanced: [adv] }); return { ok }; } catch (e) { return { ok: [], err: e.message }; }
+  const caps = tr.getCapabilities(), st = tr.getSettings ? tr.getSettings() : {}, ok = [], notes = [];
+  const comp = st.exposureCompensation;
+  // Fokus und Weißabgleich: nur mit aktuellem Wert festhalten
+  const fw = {};
+  if (caps.focusMode && caps.focusMode.includes('manual') && st.focusDistance != null) { fw.focusMode = 'manual'; fw.focusDistance = st.focusDistance; }
+  if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('manual') && st.colorTemperature) { fw.whiteBalanceMode = 'manual'; fw.colorTemperature = st.colorTemperature; }
+  if (Object.keys(fw).length) { try { await tr.applyConstraints({ advanced: [fw] }); if (fw.focusMode) ok.push('Fokus'); if (fw.whiteBalanceMode) ok.push('Weißabgleich'); } catch (e) { } }
+  // Belichtung: nur, wenn das Handy die aktuelle Belichtungszeit verrät
+  if (caps.exposureMode && caps.exposureMode.includes('manual') && st.exposureTime > 0) {
+    const before = await trackLum(tr);
+    const ex = { exposureMode: 'manual', exposureTime: st.exposureTime }; if (st.iso && caps.iso) ex.iso = st.iso;
+    try {
+      await tr.applyConstraints({ advanced: [ex] });
+      await new Promise(r => setTimeout(r, 800));
+      const after = await trackLum(tr);
+      if (before && after && (after < before * 0.8 || after > before * 1.25)) {
+        const back = { exposureMode: 'continuous' }; if (comp != null) back.exposureCompensation = comp;
+        await tr.applyConstraints({ advanced: [back] }).catch(() => { });
+        notes.push('Belichtung bleibt automatisch (das Handy hat beim Festhalten die Helligkeit verändert)');
+      } else ok.push('Belichtung');
+    } catch (e) { notes.push('Belichtung bleibt automatisch'); }
+  } else notes.push('Belichtung bleibt automatisch mit der eingestellten Helligkeit');
+  if (!ok.length && !notes.length) return { ok, err: 'Die Kamera lässt keine Sperre über den Browser zu' };
+  return { ok, note: notes.join(' · ') };
 }
 function dcSend(o) { try { if (LINK.dc && LINK.dc.readyState === 'open') { LINK.dc.send(JSON.stringify(o)); return true; } } catch (e) { } return false; }
 
@@ -2763,7 +2829,7 @@ async function linkCreateOffer() {
     if (m.t === 'info') { LINK.info = m; LINK.exp = m.exp || null; renderSrcBar(); }
     if (m.t === 'brightres') { if (m.exp) LINK.exp = m.exp; if (!m.ok) toast('Helligkeit: ' + (m.err || 'nicht möglich'), 'warn', 5000); }
     if (m.t === 'autores') { if (m.exp) LINK.exp = m.exp; toast(m.ok ? 'Handy-Kamera regelt wieder automatisch' : 'Automatik am Handy nicht möglich', m.ok ? 'ok' : 'warn'); renderSrcBar(); }
-    if (m.t === 'lockres') { toast(m.ok && m.ok.length ? 'Auf dem Handy gesperrt: ' + m.ok.join(', ') : 'Sperre am Handy nicht möglich: ' + (m.err || ''), m.ok && m.ok.length ? 'ok' : 'warn', 6000); log('info', 'Kamera', 'Handy-Kamera Sperre: ' + (m.ok || []).join(', ') + (m.err ? ' – ' + m.err : '')); }
+    if (m.t === 'lockres') { toast((m.ok && m.ok.length ? 'Festgehalten: ' + m.ok.join(', ') : '') + (m.note ? (m.ok && m.ok.length ? ' · ' : '') + m.note : '') || ('Sperre am Handy nicht möglich: ' + (m.err || '')), m.ok && m.ok.length || m.note ? 'ok' : 'warn', 6000); log('info', 'Kamera', 'Handy-Kamera Sperre: ' + (m.ok || []).join(', ') + (m.err ? ' – ' + m.err : '')); }
   };
   dc.onopen = () => dcSend({ t: 'hello' });
   pc.ontrack = ev => { LINK.stream = ev.streams && ev.streams[0] || new MediaStream([ev.track]); linkMaybeStart(); };
@@ -2818,7 +2884,7 @@ async function camStartSource(kind, res) {
   } else {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Kamerazugriff nicht möglich. Diese Seite muss über HTTPS geöffnet werden (siehe Anleitung).');
     const hi = res === '1080';
-    C0.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: hi ? 1920 : 1280 }, height: { ideal: hi ? 1080 : 720 }, frameRate: { ideal: 30 } }, audio: false });
+    C0.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: hi ? 1920 : 1280 }, height: { ideal: hi ? 1080 : 720 }, frameRate: { ideal: 30, max: 30 } }, audio: false });
   }
   try { C0.stream.getVideoTracks()[0].contentHint = 'detail'; } catch (e) { }
   if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { });
@@ -2837,7 +2903,7 @@ async function camAcceptOffer(code) {
   pc.ondatachannel = ev => {
     const dc = ev.channel; LINK.dc = dc;
     dc.onmessage = async m => { let o; try { o = JSON.parse(m.data); } catch (e) { return; }
-      if (o.t === 'lock') { const r = await lockTrack(track); dcSend({ t: 'lockres', ok: r.ok, err: r.err }); }
+      if (o.t === 'lock') { const r = await lockTrack(track); dcSend({ t: 'lockres', ok: r.ok, err: r.err, note: r.note }); }
       if (o.t === 'bright') { const r = await setBright(track, +o.v); dcSend({ t: 'brightres', ok: r.ok, v: r.v, err: r.err, exp: expCaps(track) }); }
       if (o.t === 'auto') { const ok = await autoTrack(track); dcSend({ t: 'autores', ok, exp: expCaps(track) }); }
     };
@@ -2845,7 +2911,7 @@ async function camAcceptOffer(code) {
   };
   pc.onconnectionstatechange = () => {
     if (LINK.pc !== pc) return; const s = pc.connectionState;
-    if (s === 'connected') { LINK.ui = 'connected'; camRoleRender(); }
+    if (s === 'connected') { LINK.ui = 'connected'; camRoleRender(); keepResolution(pc); }
     else if (s === 'failed' || s === 'closed' || s === 'disconnected') { if (LINK.ui === 'connected' || LINK.ui === 'answer') { LINK.ui = 'lost'; camRoleRender(); } }
   };
   await pc.setRemoteDescription(d);
@@ -2862,6 +2928,17 @@ async function camAcceptOffer(code) {
   return LINK.code;
 }
 
+/* Volle Auflösung senden: lieber weniger Bilder pro Sekunde als ein verkleinertes Bild (für die Spitzenerkennung wichtiger) */
+async function keepResolution(pc) {
+  try {
+    const snd = pc.getSenders().find(x => x.track && x.track.kind === 'video'); if (!snd) return;
+    const p = snd.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    const fr = (snd.track.getSettings && snd.track.getSettings().frameRate) || 30;
+    p.degradationPreference = 'maintain-resolution';
+    p.encodings[0].scaleResolutionDownBy = 1; p.encodings[0].maxBitrate = 8e6; p.encodings[0].maxFramerate = Math.min(30, Math.round(fr));
+    await snd.setParameters(p);
+  } catch (e) { }
+}
 /* ---------- Oberfläche: gemeinsame Bausteine ---------- */
 function codeBox(code, label) {
   return '<details class="codebox"><summary>' + label + '</summary><textarea readonly rows="4" id="codeOut" class="mono">' + esc(code || '') + '</textarea><div class="row mt"><button class="btn small" data-act="codeCopy">Code kopieren</button><span class="muted small">' + (code ? code.length + ' Zeichen' : '') + '</span></div></details>';
@@ -2936,7 +3013,7 @@ function camRoleRender() {
   if (LINK.msg) h += '<div class="note bad">' + esc(LINK.msg) + '</div>';
   if (st === 'start') {
     h += '<p>Dieses Gerät filmt nur die Scheibe. Das Bild geht direkt an das Tablet, ausgewertet wird dort.</p>' +
-      '<div class="row wrap mt"><label>Auflösung <select id="camRes"><option value="720">1280×720 (empfohlen)</option><option value="1080">1920×1080</option></select></label></div>' +
+      '<p class="small muted mt">Aufnahme mit 1920×1080 und 30 Bildern pro Sekunde.</p>' +
       '<div class="row wrap mt"><button class="btn primary big" data-act="camGo">Kamera starten</button><button class="btn" data-act="camGoSim">Testbild senden (ohne Kamera)</button></div>' +
       '<p class="muted small mt">Das Handy später fest montieren: Querformat, direkt vor der Scheibe, Bildschirm darf an bleiben. Abschalten der Display-Automatik hilft.</p>' +
       '<p class="mt"><button class="btn small ghost" data-act="camBack">← Zurück zur Spiel-Ansicht</button></p>';
@@ -2962,7 +3039,7 @@ function camRoleRender() {
 }
 async function camGo(kind) {
   LINK.msg = '';
-  try { const sel = $('#camRes'); await camStartSource(kind, sel ? sel.value : '720'); LINK.ui = 'ready'; }
+  try { await camStartSource(kind, '1080'); LINK.ui = 'ready'; }
   catch (e) { LINK.msg = e && e.name === 'NotAllowedError' ? 'Kamerazugriff wurde nicht erlaubt. In Chrome: Schloss-Symbol in der Adressleiste → Kamera erlauben.' : (e.message || 'Kamera konnte nicht gestartet werden'); LINK.ui = 'start'; }
   camRoleRender();
 }
@@ -2980,7 +3057,7 @@ ACT.camStop = () => { camStopSource(); linkClose(); LINK.ui = 'start'; camRoleRe
 ACT.camRetry = () => { const keep = LINK.cam && LINK.cam.stream; linkClose(); LINK.ui = keep ? 'ready' : 'start'; camRoleRender(); };
 ACT.camAuto = async () => { const tr = LINK.cam && LINK.cam.stream && LINK.cam.stream.getVideoTracks()[0]; toast((await autoTrack(tr)) ? 'Kamera regelt wieder automatisch' : 'Automatik nicht möglich', 'info'); };
 document.addEventListener('input', e => { if (e.target && e.target.id === 'camBright' && LINK.cam) setBright(LINK.cam.stream.getVideoTracks()[0], +e.target.value); });
-ACT.camLock = async () => { const tr = LINK.cam && LINK.cam.stream && LINK.cam.stream.getVideoTracks()[0]; const r = await lockTrack(tr); toast(r.ok.length ? 'Gesperrt: ' + r.ok.join(', ') : 'Nicht möglich: ' + (r.err || ''), r.ok.length ? 'ok' : 'warn', 5000); };
+ACT.camLock = async () => { const tr = LINK.cam && LINK.cam.stream && LINK.cam.stream.getVideoTracks()[0]; const r = await lockTrack(tr); toast((r.ok.length ? 'Festgehalten: ' + r.ok.join(', ') : '') + (r.note ? (r.ok.length ? ' · ' : '') + r.note : '') || ('Nicht möglich: ' + (r.err || '')), r.ok.length || r.note ? 'ok' : 'warn', 7000); };
 ACT.camBack = () => { history.replaceState(null, '', location.href.split('#')[0]); location.reload(); };
 
 /* Tablet: Belichtung der Handy-Kamera automatisch einstellen.
